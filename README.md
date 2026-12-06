@@ -18,7 +18,7 @@ Bottom left: a terminal. Bottom right: the mutation table.*
 
 ## Contents
 
-- [Why this exists](#why-this-exists)
+- [Purpose](#why-this-exists)
 - [What it does](#what-it-does)
 - [Installation](#installation)
 - [Using the desktop app](#using-the-desktop-app)
