@@ -32,7 +32,7 @@ Bottom left: a terminal. Bottom right: the mutation table.*
 
 ---
 
-## Why this exists
+## Purpose
 
 Most drugs work by binding to a protein. Peptide drugs such as semaglutide
 don't work equally well in everyone. One explanation is that the target itself
@@ -90,8 +90,6 @@ the table and a terminal) and a **command-line tool** (`chainvar`).
 
 ## Installation
 
-### What you need
-
 - **Linux** with a graphical desktop. The app was tested on Linux Mint 22.3
   (Cinnamon, X11); the command-line tool also runs on Ubuntu 22.04 / 24.04.
 - **Python 3.10 or newer.**
@@ -143,7 +141,7 @@ worked:
 chainvar --version
 ```
 
-### Step 4 (optional): install VMD
+### Step 4: install VMD
 
 1. Download VMD from <https://www.ks.uiuc.edu/Research/vmd/> (free registration).
 2. Unpack it, run `./configure`, then `cd src && make install`. For example,
