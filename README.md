@@ -62,7 +62,8 @@ PDB id + chain ──► structure (mmCIF) ──► chain sequence, both residu
 UniProt ──► reference protein sequence, gene
 align(UniProt, PDB chain) ──► residue map: PDB residue ↔ UniProt position
 gnomAD ──► variants of the gene (missense, synonymous, predicted loss-of-function)
-residues of interest (your list and/or the interface with a partner chain)
+residues to look at: the whole chain (default), your own list, and/or the
+interface with a partner chain
         ──► join on UniProt position ──► mutation table + 3D view in VMD
 ```
 
@@ -70,8 +71,13 @@ In short, chainvar:
 
 - **maps variants onto the structure**, translating between PDB author
   numbering, PDB label numbering and UniProt positions;
-- **finds interface residues**: residues within a distance cutoff (default
-  4.5 Å) of a partner chain, such as a drug, a peptide or another protein;
+- **looks wherever you choose**: the whole protein chain (the default), your
+  own list of residues (an active site, a domain), or the interface with a
+  partner. A partner is optional; see
+  [Choosing which residues to analyse](#choosing-which-residues-to-analyse);
+- **finds interface residues** when you name a partner: residues within a
+  distance cutoff (default 4.5 Å) of another chain, such as a drug, a peptide
+  or another protein;
 - **sorts variants by type**: *missense* (amino acid changed), *synonymous*
   (protein unchanged) and *LoF* (predicted loss of function: stop gained or
   frameshift);
@@ -196,6 +202,13 @@ chainvar run --pdb 7KI0 --chain R --partners P --pass-only
 | `--partners P` | look only at receptor residues touching chain P, the drug (the *interface*) |
 | `--pass-only` | keep only variants that passed gnomAD's quality checks |
 
+`--partners` is optional. Leave it out to analyse the **whole receptor**
+instead of only the drug-binding site:
+
+```bash
+chainvar run --pdb 7KI0 --chain R --pass-only
+```
+
 The terminal is an ordinary bash shell, already in your project folder and with
 chainvar's Python environment active. It prints each step as it happens. The
 first run can take up to a minute, because chainvar downloads the structure and
@@ -278,8 +291,36 @@ Everything the app does is also available from an ordinary terminal. A
 `chainvar run` outside the app opens the mutation table and VMD in their own
 windows (`--no-show` skips them; the files are written either way).
 
+### Choosing which residues to analyse
+
+chainvar is not limited to drug or ligand binding sites. You choose where to
+look:
+
+| You give | chainvar analyses | Example |
+|---|---|---|
+| only `--chain` | **the whole chain**: every variant that falls on a residue of the structure | `chainvar run --pdb 7KI0 --chain R` |
+| `--residues` | only the residues you list (an active site, a domain, a motif) | `chainvar run --pdb 7KI0 --chain R --residues "30-40,63,149-152"` |
+| `--partners` | the *interface*: residues within 4.5 Å of another chain | `chainvar run --pdb 7KI0 --chain R --partners P` |
+| `--residues` and `--partners` | both sets together (their union) | |
+
+A partner can be any chain of the structure: a drug, a peptide, another
+protein, or a G protein (`--partners A,B,G`). Small non-protein molecules
+(ligands) filed under the partner's chain letter count only with
+`--partner-ligands`.
+
+Only residues that are present in the structure can be placed on it. Many
+structures leave out parts of the protein (truncated ends, flexible loops that
+could not be resolved). Variants there are not shown on the structure, but they
+are listed in `gene_missense_variants.tsv`, flagged as outside the construct or
+not observed.
+
+### More examples
+
 ```bash
-# Receptor chain R of 7KI0; interface = residues within 4.5 Å of semaglutide (chain P)
+# Whole receptor chain R of 7KI0 (no --residues and no --partners)
+chainvar run --pdb 7KI0 --chain R --pass-only
+
+# Interface with semaglutide (chain P): residues within 4.5 Å of the drug
 chainvar run --pdb 7KI0 --chain R --partners P --pass-only
 
 # Your own list of residues (PDB author numbering)
@@ -290,9 +331,6 @@ chainvar run --pdb 7KI0 --chain R --partners A,B,G --cutoff 4.0
 
 # Name only the drug: every protein chain it touches is found and analysed
 chainvar run --pdb 7KI0 --partners P --pass-only
-
-# Whole chain (no --residues and no --partners)
-chainvar run --pdb 7KI0 --chain R
 
 # Many jobs from a tab-separated table
 chainvar batch jobs.tsv
@@ -307,8 +345,8 @@ Most useful options of `chainvar run`:
 |---|---|
 | `--pdb` | PDB id, e.g. `7KI0` (required) |
 | `--chain` | chain(s) to analyse, e.g. `R` or `R,A` (author chain ids, as in papers and PyMOL) |
-| `--residues` | residues of interest, e.g. `"140-150,182,52A"` |
-| `--partners` | chain(s) whose contacts define the interface, e.g. `P` |
+| `--residues` | optional: residues of interest, e.g. `"140-150,182,52A"` |
+| `--partners` | optional: chain(s) whose contacts define the interface, e.g. `P` |
 | `--cutoff` | interface distance cutoff in Å (default 4.5) |
 | `--pass-only` | keep only variants passing gnomAD quality filters |
 | `--uniprot` | UniProt accession, if it cannot be read from the structure (e.g. fusion constructs) |
