@@ -1,0 +1,33 @@
+# chainvar 0.1.0: VMD view of 7KI0, analysed chain(s) R
+#   blue   = analysed chain(s)
+#   red    = residues with a missense or LoF variant on the selection (33):
+#   R:30 R:31 R:32 R:35 R:39 R:68 R:69 R:88 R:89 R:90 R:91 R:121 R:138 R:141 R:144 R:148
+#   R:152 R:190 R:194 R:197 R:210 R:230 R:233 R:234 R:241 R:298 R:306 R:310 R:313 R:372
+#   R:380 R:383 R:391
+#   silver = every other chain
+# Open with:  vmd -e view_in_vmd.vmd
+# Atoms are selected by their index in 7KI0_model1.pdb (next to this file),
+# so the selections do not depend on how a VMD version names chains.
+
+set here [file dirname [file normalize [info script]]]
+mol new [file join $here 7KI0_model1.pdb] type pdb waitfor all
+set m [molinfo top]
+mol delrep 0 $m
+set analysed {index 6051 to 9241}
+set variants {index 6058 to 6078 6102 to 6108 6134 to 6147 6386 to 6406 6543 to 6583 6809 to 6819 6888 to 6896 6915 to 6922 6942 to 6949 6978 to 6989 7008 to 7019 7313 to 7323 7343 to 7349 7369 to 7377 7470 to 7478 7636 to 7646 7663 to 7679 7723 to 7734 8216 to 8222 8284 to 8297 8322 to 8332 8348 to 8355 8777 to 8784 8839 to 8849 8869 to 8877 8938 to 8944}
+
+mol representation NewCartoon
+mol material Opaque
+mol color ColorID 6
+mol selection "not water and not ($analysed)"
+mol addrep $m
+mol color ColorID 0
+mol selection "($analysed) and not ($variants)"
+mol addrep $m
+mol color ColorID 1
+mol selection "$variants"
+mol addrep $m
+mol representation Licorice 0.3 12.0 12.0
+mol selection "($variants) and not name N C O and not hydrogen"
+mol addrep $m
+display resetview

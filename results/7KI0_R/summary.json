@@ -1,0 +1,105 @@
+{
+  "chainvar_version": "0.1.0",
+  "run_utc": "2026-12-06T06:59:09+00:00",
+  "python": "3.12.2",
+  "biopython": "1.85",
+  "pandas": "3.0.6",
+  "job": {
+    "pdb_id": "7KI0",
+    "chain": "R",
+    "uniprot": null,
+    "residues": null,
+    "partners": [
+      "P"
+    ],
+    "cutoff": 4.5,
+    "dataset": "gnomad_r4",
+    "pass_only": true,
+    "partner_ligands": false
+  },
+  "resolved": {
+    "auth_chain": "R",
+    "label_chain": "F",
+    "entity_id": "6",
+    "partners": [
+      "P"
+    ],
+    "uniprot": "P43220",
+    "gene_symbol": "GLP1R",
+    "gnomad_gene_id": "ENSG00000112164",
+    "gnomad_transcript": "ENST00000373256"
+  },
+  "alignment": {
+    "score": 2352.0,
+    "identity": 0.9977,
+    "aligned_pairs": 440,
+    "mismatches": 1,
+    "gaps": 38
+  },
+  "chain": {
+    "seqres_len": 491,
+    "observed": 384,
+    "map_status": {
+      "match": 439,
+      "not_in_uniprot": 33,
+      "unanchored_end": 18,
+      "mismatch": 1
+    },
+    "selected_residues": 46
+  },
+  "gnomad": {
+    "total_variants": 4008,
+    "not_missense": 3227,
+    "other_transcript": 0,
+    "unparsable_hgvsp": 0,
+    "kept": 781,
+    "ref_mismatch_dropped": 0,
+    "after_filters": 543,
+    "in_construct": 497,
+    "observed_in_structure": 420
+  },
+  "hits": {
+    "variants": 44,
+    "residues": 29
+  },
+  "variant_types": {
+    "gnomad": {
+      "total_variants": 4008,
+      "other_transcript": 0,
+      "other_consequence": 2703,
+      "lof_without_protein_position": 40,
+      "unparsable_hgvsp": 4,
+      "kept": 1261,
+      "kept_by_type": {
+        "missense": 781,
+        "synonymous": 362,
+        "LoF": 118
+      },
+      "ref_mismatch_dropped": 0,
+      "after_filters": {
+        "missense": 543,
+        "LoF": 50,
+        "synonymous": 283
+      },
+      "loftee_annotation": true
+    },
+    "hits": {
+      "missense": 44,
+      "LoF": 5,
+      "synonymous": 29
+    },
+    "hit_residues": 42,
+    "protein_changes": 74,
+    "red_in_vmd": 33
+  },
+  "output_dir": "results/7KI0_R",
+  "files": {
+    "mutation_table": "mutation_table.tsv",
+    "variants_all_types": "variants_on_selection_all_types.tsv",
+    "vmd_script": "view_in_vmd.vmd",
+    "vmd_structure": "7KI0_model1.pdb"
+  },
+  "warnings": [
+    "1 construct residue(s) differ from UniProt (engineered mutations or conflicts): 260"
+  ]
+}

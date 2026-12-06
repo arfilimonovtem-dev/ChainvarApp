@@ -1,0 +1,508 @@
+diff -ru -x __pycache__ orig/chainvar/src/chainvar/cli.py chainvar/src/chainvar/cli.py
+--- orig/chainvar/src/chainvar/cli.py	2026-11-23 21:31:49.000000000 +0300
++++ chainvar/src/chainvar/cli.py	2026-11-25 15:10:11.336287057 +0300
+@@ -2,6 +2,7 @@
+ 
+ Two subcommands:
+     chainvar run    --pdb 7KI0 --chain R [--uniprot P43220] [--residues ...] [--partners P]
++    chainvar run    --pdb 7KI0 --partners E      (every chain the partner touches)
+     chainvar batch  jobs.tsv
+ 
+ Why argparse (stdlib) and not click/typer? Zero extra dependencies, and for
+@@ -23,7 +24,7 @@
+ 
+ from chainvar import __version__
+ from chainvar.net import Fetcher, default_cache_dir
+-from chainvar.pipeline import Job, run_batch, run_job
++from chainvar.pipeline import Job, run_batch, run_job, run_partner_job
+ 
+ 
+ def _common(p: argparse.ArgumentParser) -> None:
+@@ -34,6 +35,9 @@
+                    help="keep only variants passing gnomAD QC filters")
+     p.add_argument("--cutoff", type=float, default=4.5,
+                    help="heavy-atom distance cutoff in Å for interface residues (default 4.5)")
++    p.add_argument("--partner-ligands", action="store_true",
++                   help="also count non-polymer ligands filed under the partner chain(s), "
++                        "e.g. semaglutide's linker WF1 in 7KI0 (waters never count)")
+     p.add_argument("--out", type=Path, default=Path("results"),
+                    help="output directory (default: ./results)")
+     p.add_argument("--cache-dir", type=Path, default=None,
+@@ -55,14 +59,16 @@
+ 
+     run = sub.add_parser("run", help="one PDB entry, one or more chains")
+     run.add_argument("--pdb", required=True, help="PDB id, e.g. 7KI0")
+-    run.add_argument("--chain", required=True,
+-                     help="author chain id(s), comma-separated, e.g. R or R,A")
++    run.add_argument("--chain", default=None,
++                     help="author chain id(s), comma-separated, e.g. R or R,A. Omit it and give "
++                          "--partners to analyse every protein chain the partner touches")
+     run.add_argument("--uniprot", default=None,
+                      help="UniProt accession; inferred from the mmCIF if omitted")
+     run.add_argument("--residues", default=None,
+                      help="author-numbered residues of interest, e.g. '140-150,182,52A'")
+     run.add_argument("--partners", default=None,
+-                     help="chain(s) whose contacts define interface residues, e.g. 'P'")
++                     help="chain(s) whose contacts define interface residues, author or label "
++                          "id, e.g. 'P' or 'E' for semaglutide in 7KI0")
+     _common(run)
+ 
+     batch = sub.add_parser("batch", help="many jobs from a TSV file")
+@@ -92,11 +98,25 @@
+     log = logging.getLogger("chainvar")
+ 
+     fetcher = Fetcher(cache_dir=args.cache_dir, refresh=args.refresh, contact=args.contact)
+-    common = {"cutoff": args.cutoff, "dataset": args.dataset, "pass_only": args.pass_only}
++    common = {"cutoff": args.cutoff, "dataset": args.dataset, "pass_only": args.pass_only,
++              "partner_ligands": args.partner_ligands}
+ 
+     try:
+         if args.command == "run":
+             partners = [p.strip() for p in (args.partners or "").split(",") if p.strip()]
++            if args.chain is None:
++                # Partner-centric mode: find the chains the partner touches.
++                if not partners:
++                    raise ValueError("Give --chain, or --partners alone to analyse every "
++                                     "protein chain that the partner touches.")
++                if args.residues or args.uniprot:
++                    raise ValueError("--residues and --uniprot refer to one chain: "
++                                     "they need --chain.")
++                summary = run_partner_job(args.pdb, partners, fetcher, args.out, **common)
++                for w in summary["warnings"]:
++                    print(f"WARNING [{args.pdb} partner {args.partners}]: {w}", file=sys.stderr)
++                failed = any(c["status"] == "failed" for c in summary["contacted_chains"])
++                return 1 if failed else 0
+             for ch in [c.strip() for c in args.chain.split(",") if c.strip()]:
+                 job = Job(pdb_id=args.pdb, chain=ch, uniprot=args.uniprot,
+                           residues=args.residues, partners=partners, **common)
+diff -ru -x __pycache__ orig/chainvar/src/chainvar/gnomad.py chainvar/src/chainvar/gnomad.py
+--- orig/chainvar/src/chainvar/gnomad.py	2026-11-23 21:30:09.000000000 +0300
++++ chainvar/src/chainvar/gnomad.py	2026-11-25 15:03:18.338138208 +0300
+@@ -103,6 +103,17 @@
+     return gene
+ 
+ 
++# The output schema of missense_table, with dtypes. Applied explicitly when there
++# are no rows: an empty DataFrame built from [] has no columns at all, and every
++# later step (isoform check, join, sort) would fail with a KeyError.
++MISSENSE_COLUMNS = {
++    "variant_id": "object", "rsids": "object", "hgvsc": "object", "hgvsp": "object",
++    "protein_change": "object", "uniprot_pos": "int64", "ref_aa": "object",
++    "alt_aa": "object", "ac": "int64", "an": "int64", "af": "float64",
++    "filters": "object", "pass_qc": "bool", "flags": "object",
++}
++
++
+ def _sum_field(v: dict, field: str) -> int:
+     return sum((v.get(s) or {}).get(field) or 0 for s in ("exome", "genome"))
+ 
+@@ -161,7 +172,9 @@
+         })
+         stats["kept"] += 1
+ 
+-    df = pd.DataFrame(rows)
++    df = pd.DataFrame(rows, columns=list(MISSENSE_COLUMNS))
++    if df.empty:
++        df = df.astype(MISSENSE_COLUMNS)
+     log.info("gnomAD: %d variants, %d missense on %s kept (dropped: %d not missense, "
+              "%d other transcript, %d unparsable)", stats["total_variants"], stats["kept"],
+              transcript, stats["not_missense"], stats["other_transcript"],
+diff -ru -x __pycache__ orig/chainvar/src/chainvar/pdb.py chainvar/src/chainvar/pdb.py
+--- orig/chainvar/src/chainvar/pdb.py	2026-11-23 21:34:07.000000000 +0300
++++ chainvar/src/chainvar/pdb.py	2026-11-25 15:09:44.711212162 +0300
+@@ -179,6 +179,12 @@
+     return cs
+ 
+ 
++def entity_descriptions(cif: dict) -> dict[str, str]:
++    """entity_id -> molecule name from _entity, e.g. {'5': 'Semaglutide', ...}."""
++    return dict(zip(_as_list(cif.get("_entity.id")),
++                    _as_list(cif.get("_entity.pdbx_description")), strict=False))
++
++
+ # ------------------------------------------------------ UniProt inference
+ def uniprot_accessions_for_entity(cif: dict, entity_id: str) -> list[str]:
+     """Read the depositor-declared UniProt reference(s) for an entity.
+@@ -198,8 +204,26 @@
+ 
+ 
+ # ---------------------------------------------------- interface residues
++def polymer_residue_keys(cif: dict) -> set[tuple[str, int, str]]:
++    """(auth_chain, auth_seq_id, ins_code) of every residue of a POLYMER entity.
++
++    Source: _pdbx_poly_seq_scheme, which lists polymer residues only. This is
++    the reliable way to tell a chain's own residues apart from the waters and
++    non-polymer ligands that depositors file under the same author chain id.
++    Biopython's hetero flag cannot do it: modified polymer residues (AIB, MSE)
++    are HETATM records with an 'H_' flag, exactly like a free ligand.
++    """
++    scheme = poly_seq_scheme(cif)
++    nums = pd.to_numeric(scheme["pdb_seq_num"], errors="coerce")
++    icodes = scheme["pdb_ins_code"].replace({".": "", "?": ""})
++    return {(ch, int(n), ic)
++            for ch, n, ic in zip(scheme["pdb_strand_id"], nums, icodes, strict=True)
++            if pd.notna(n)}
++
++
+ def interface_residues(cif_text: str, target_auth_chain: str,
+-                       partner_auth_chains: list[str], cutoff: float = 4.5
++                       partner_auth_chains: list[str], cutoff: float = 4.5,
++                       include_ligands: bool = False, cif: dict | None = None,
+                        ) -> set[tuple[int, str]]:
+     """Residues of the target chain with any heavy atom within `cutoff` Å of
+     any heavy atom of the partner chain(s).
+@@ -214,36 +238,113 @@
+ 
+     Why NeighborSearch? It builds a KD-tree once, so each query is ~O(log n)
+     instead of comparing every atom pair (O(n*m)) — matters for big complexes.
++
++    WHAT COUNTS AS "THE PARTNER"
++    An author chain id groups more than the polymer. In 7KI0, auth chain P
++    holds the semaglutide peptide (entity 5, including the modified residue
++    AIB8), its linker WF1 (entity 7, a non-polymer) and two waters (entity 8).
++    Counting the waters would report water-mediated neighbours (GLP1R E364)
++    as drug contacts. So:
++      * polymer residues, standard or modified, always count;
++      * waters never count;
++      * non-polymer ligands count only with include_ligands=True
++        (CLI: --partner-ligands). In 7KI0 that adds P137, which touches WF1.
++    Target residues are restricted to polymer residues too, because only
++    those exist in the residue map.
++
++    cif : the parsed mmCIF dict (parse_cif_dict), passed in to avoid parsing
++          the file twice. Parsed from cif_text when omitted.
++    """
++    return interface_by_chain(cif_text, partner_auth_chains, cutoff, include_ligands, cif,
++                              targets=[target_auth_chain])[target_auth_chain]
++
++
++def interface_by_chain(cif_text: str, partner_auth_chains: list[str], cutoff: float = 4.5,
++                       include_ligands: bool = False, cif: dict | None = None,
++                       targets: list[str] | None = None,
++                       ) -> dict[str, set[tuple[int, str]]]:
++    """interface_residues for several target chains at once: {auth_chain: contacts}.
++
++    targets=None means every polymer chain in the coordinates except the
++    partners. That answers "which chains does this drug touch?" (see
++    pipeline.run_partner_job). The partner definition and the cutoff are those
++    of interface_residues; the KD-tree over the partner is built only once.
+     """
++    if cif is None:
++        cif = parse_cif_dict(cif_text)
++    polymer = polymer_residue_keys(cif)
++
+     parser = MMCIFParser(QUIET=True)  # QUIET: don't spam warnings about every odd atom
+     structure = parser.get_structure("s", io.StringIO(cif_text))
+     model = next(structure.get_models())  # first model (NMR entries have many)
+ 
+     chain_ids = {c.id for c in model}
+-    for ch in [target_auth_chain, *partner_auth_chains]:
++    if targets is None:
++        targets = sorted({ch for ch, _, _ in polymer} & chain_ids - set(partner_auth_chains))
++    for ch in [*targets, *partner_auth_chains]:
+         if ch not in chain_ids:
+             raise ValueError(f"Chain '{ch}' not in coordinates; have {sorted(chain_ids)}")
+ 
+-    def heavy_atoms(chain_id: str):
+-        return [a for a in model[chain_id].get_atoms() if a.element != "H"]
+-
+-    partner_atoms = [a for ch in partner_auth_chains for a in heavy_atoms(ch)]
++    def is_polymer(chain_id: str, res) -> bool:
++        # res.id = (hetero_flag, resseq, icode), e.g. (' ', 31, ' '), ('H_AIB', 8, ' ')
++        _, resseq, icode = res.id
++        return (chain_id, int(resseq), icode.strip()) in polymer
++
++    def is_partner(chain_id: str, res) -> bool:
++        if res.id[0] == "W":
++            return False  # waters are never "the partner"
++        return include_ligands or is_polymer(chain_id, res)
++
++    partner_atoms = [a for ch in partner_auth_chains for res in model[ch]
++                     if is_partner(ch, res) for a in res if a.element != "H"]
++    if not partner_atoms:
++        hint = "" if include_ligands else "; for a ligand-only partner use --partner-ligands"
++        raise ValueError(f"Partner chain(s) {partner_auth_chains} have no polymer atoms{hint}")
+     ns = NeighborSearch(partner_atoms)
+ 
+-    contacts: set[tuple[int, str]] = set()
+-    for res in model[target_auth_chain]:
+-        # res.id = (hetero_flag, resseq, icode); skip waters/ligands ('W', 'H_...')
+-        # but keep modified residues that are part of the polymer chain? They
+-        # also carry 'H_' flags (e.g. H_MSE), so we only skip waters here.
+-        hetflag, resseq, icode = res.id
+-        if hetflag == "W":
+-            continue
+-        for atom in res:
+-            if atom.element == "H":
+-                continue
+-            if ns.search(atom.coord, cutoff, level="A"):
+-                contacts.add((int(resseq), icode.strip()))
+-                break  # one contact is enough to call the residue "interface"
+-    log.info("Interface %s vs %s at %.1f Å: %d residues",
+-             target_auth_chain, ",".join(partner_auth_chains), cutoff, len(contacts))
+-    return contacts
++    result: dict[str, set[tuple[int, str]]] = {}
++    for target in targets:
++        contacts: set[tuple[int, str]] = set()
++        for res in model[target]:
++            if not is_polymer(target, res):
++                continue  # waters and ligands filed under the target chain
++            _, resseq, icode = res.id
++            for atom in res:
++                if atom.element == "H":
++                    continue
++                if ns.search(atom.coord, cutoff, level="A"):
++                    contacts.add((int(resseq), icode.strip()))
++                    break  # one contact is enough to call the residue "interface"
++        log.log(logging.INFO if contacts else logging.DEBUG,
++                "Interface %s vs %s at %.1f Å: %d residues",
++                target, ",".join(partner_auth_chains), cutoff, len(contacts))
++        result[target] = contacts
++    return result
++
++
++def resolve_auth_chains(cif: dict, chains: list[str]) -> list[str]:
++    """User-supplied chain ids -> author chain ids, for any chain that has atoms.
++
++    Same policy as resolve_chain: an AUTHOR id first, a LABEL id as fallback
++    (with a warning). It reads _atom_site rather than _pdbx_poly_seq_scheme,
++    so it also knows label chains of ligands and waters. RCSB shows
++    "E [auth P]" for semaglutide in 7KI0: 'P' and 'E' both give 'P'.
++    Collisions resolve to the author id: in 7KI0 'G' is the G-gamma chain
++    (author G), not the WF1 ligand (label G, author P).
++    """
++    auth = _as_list(cif.get("_atom_site.auth_asym_id"))
++    label = _as_list(cif.get("_atom_site.label_asym_id"))
++    label_to_auth = dict(zip(label, auth, strict=True))  # a label chain has one author chain
++    known_auth = set(auth)
++    resolved: list[str] = []
++    for ch in chains:
++        if ch in known_auth:
++            resolved.append(ch)
++        elif ch in label_to_auth:
++            log.warning("Chain '%s' is not an author chain id; using it as a label chain id "
++                        "(auth chain = '%s').", ch, label_to_auth[ch])
++            resolved.append(label_to_auth[ch])
++        else:
++            pairs = ", ".join(f"{lab}->{a}" for lab, a in sorted(set(zip(label, auth))))
++            raise ValueError(f"Chain '{ch}' not found in coordinates (label -> author: {pairs})")
++    return list(dict.fromkeys(resolved))
+diff -ru -x __pycache__ orig/chainvar/src/chainvar/pipeline.py chainvar/src/chainvar/pipeline.py
+--- orig/chainvar/src/chainvar/pipeline.py	2026-11-23 21:34:07.000000000 +0300
++++ chainvar/src/chainvar/pipeline.py	2026-11-25 15:09:54.921277889 +0300
+@@ -40,10 +40,15 @@
+ from chainvar.gnomad import fetch_gene_variants_raw, missense_table
+ from chainvar.net import Fetcher
+ from chainvar.pdb import (
++    chain_id_table,
++    entity_descriptions,
+     fetch_mmcif_text,
++    interface_by_chain,
+     interface_residues,
+     load_chain,
+     parse_cif_dict,
++    poly_seq_scheme,
++    resolve_auth_chains,
+     uniprot_accessions_for_entity,
+ )
+ from chainvar.uniprot import fetch_uniprot
+@@ -69,6 +74,7 @@
+     cutoff: float = 4.5
+     dataset: str = "gnomad_r4"
+     pass_only: bool = False
++    partner_ligands: bool = False   # also count partner chains' non-polymer ligands (never waters)
+ 
+ 
+ # ------------------------------------------------------------- selections
+@@ -144,6 +150,7 @@
+     rm = aln.residue_map
+     rm.insert(0, "pdb_id", chain.pdb_id)
+     rm.insert(1, "auth_chain", chain.auth_chain)
++    rm.insert(2, "label_chain", chain.label_chain)   # "F [auth R]" on RCSB: both, always
+     n_mism = int((rm["map_status"] == "mismatch").sum())
+     if n_mism:
+         warn(f"{n_mism} construct residue(s) differ from UniProt (engineered mutations or "
+@@ -159,18 +166,21 @@
+     variants, transcript, vstats = missense_table(gene)
+ 
+     if variants.empty:
++        # Not an error: the table keeps its full schema (gnomad.MISSENSE_COLUMNS),
++        # so the run still writes every output, with zero hits.
+         warn("gnomAD returned no missense variants on the MANE/canonical transcript.")
+-        variants = pd.DataFrame(columns=["uniprot_pos", "ref_aa", "pass_qc"])
+ 
+     # 4b. THE critical sanity check: does gnomAD's protein == UniProt canonical?
+     # For each variant, the reference residue in HGVS must equal UniProt at that
+     # position. If many disagree, the transcript encodes a different isoform and
+     # every position would be shifted — results would look plausible and be wrong.
++    # dtype=bool matters: a mask built from an empty list would be float64, and
++    # df[float_series] is a COLUMN selection that silently drops every column.
+     seq = entry.sequence
+-    variants["ref_matches_uniprot"] = [
+-        (1 <= p <= len(seq)) and seq[p - 1] == r
+-        for p, r in zip(variants["uniprot_pos"], variants["ref_aa"], strict=True)
+-    ]
++    variants["ref_matches_uniprot"] = pd.Series(
++        [(1 <= p <= len(seq)) and seq[p - 1] == r
++         for p, r in zip(variants["uniprot_pos"], variants["ref_aa"], strict=True)],
++        index=variants.index, dtype=bool)
+     n_bad = int((~variants["ref_matches_uniprot"]).sum())
+     frac_bad = n_bad / len(variants) if len(variants) else 0.0
+     if frac_bad > MAX_REF_MISMATCH_FRAC:
+@@ -179,7 +189,7 @@
+              "Positions are NOT trustworthy for this protein.")
+     variants = variants[variants["ref_matches_uniprot"]]
+     if job.pass_only:
+-        variants = variants[variants["pass_qc"]]
++        variants = variants[variants["pass_qc"].astype(bool)]
+ 
+     # 5. Residues of interest -------------------------------------------------------
+     user_labels = parse_residue_spec(job.residues)
+@@ -188,14 +198,17 @@
+     if unknown:
+         warn(f"Residues not in chain {chain.auth_chain} SEQRES: {sorted(unknown)[:20]}")
+ 
+-    if job.partners:
+-        contacts = interface_residues(cif_text, chain.auth_chain, job.partners, job.cutoff)
++    # Partners may be given as author ('P') or label ('E') ids, like --chain.
++    partners = resolve_auth_chains(cif, job.partners) if job.partners else []
++    if partners:
++        contacts = interface_residues(cif_text, chain.auth_chain, partners, job.cutoff,
++                                      include_ligands=job.partner_ligands, cif=cif)
+         contact_labels = {f"{n}{i}" for n, i in contacts}
+         rm["in_interface"] = rm["auth_label"].isin(contact_labels)
+     else:
+         rm["in_interface"] = False
+ 
+-    if user_labels or job.partners:
++    if user_labels or partners:
+         rm["selected"] = rm["in_user_list"] | rm["in_interface"]
+     else:
+         rm["selected"] = True   # no selection given -> whole chain
+@@ -207,7 +220,7 @@
+     rm = rm.merge(per_pos, on="uniprot_pos", how="left")
+     rm["n_missense"] = rm["n_missense"].fillna(0).astype(int)
+ 
+-    keep_cols = ["pdb_id", "auth_chain", "auth_label", "label_seq_id", "observed",
++    keep_cols = ["pdb_id", "auth_chain", "label_chain", "auth_label", "label_seq_id", "observed",
+                  "pdb_aa", "uniprot_pos", "uniprot_aa", "map_status",
+                  "in_user_list", "in_interface"]
+     hits = (rm.loc[rm["selected"] & rm["uniprot_pos"].notna(), keep_cols]
+@@ -239,7 +252,7 @@
+         "job": asdict(job),
+         "resolved": {
+             "auth_chain": chain.auth_chain, "label_chain": chain.label_chain,
+-            "entity_id": chain.entity_id, "uniprot": entry.accession,
++            "entity_id": chain.entity_id, "partners": partners, "uniprot": entry.accession,
+             "gene_symbol": entry.gene_symbol, "gnomad_gene_id": gene.get("gene_id"),
+             "gnomad_transcript": transcript,
+         },
+@@ -263,6 +276,109 @@
+     return summary
+ 
+ 
++def run_partner_job(pdb_id: str, partners: list[str], fetcher: Fetcher, outdir: Path, *,
++                    cutoff: float = 4.5, dataset: str = "gnomad_r4", pass_only: bool = False,
++                    partner_ligands: bool = False) -> dict:
++    """Partner-centric run: "which variants sit where THIS chain touches the proteins?"
++
++    The user names only the partner (a peptide drug, a ligand chain...), as an
++    author or a label id: 'P' or 'E' for semaglutide in 7KI0 ("E [auth P]").
++    Every polymer chain that touches it is found (interface_by_chain), and each
++    one with a UniProt reference is analysed by run_job with that partner, in
++    its usual results/<PDB>_<chain>/ folder. All hits are then combined into
++    one table in which every residue carries its chain (author AND label id).
++
++    Contacted chains without a UniProt reference (nanobodies, antibodies,
++    other peptides) cannot carry gnomAD variants. They are listed as skipped,
++    with the reason, never dropped silently. A target that fails (e.g. a
++    chimeric construct needing --uniprot) is recorded and the others still run.
++
++    Writes results/<PDB>_partner_<chains>/: variants_on_partner_interface.tsv,
++    contacted_chains.tsv, partner_summary.json.
++    """
++    warnings: list[str] = []
++
++    def warn(msg: str) -> None:
++        log.warning(msg)
++        warnings.append(msg)
++
++    cif_text = fetch_mmcif_text(pdb_id, fetcher)
++    cif = parse_cif_dict(cif_text)
++    given_to_auth = [(given, resolve_auth_chains(cif, [given])[0]) for given in partners]
++    partner_auth = list(dict.fromkeys(auth for _, auth in given_to_auth))
++    chains = chain_id_table(poly_seq_scheme(cif)).drop_duplicates("auth_chain").set_index("auth_chain")
++    molecules = entity_descriptions(cif)
++
++    def describe(auth: str) -> dict:
++        if auth not in chains.index:      # a partner that holds only ligands
++            return {"auth_chain": auth, "label_chain": None, "entity_id": None, "molecule": None}
++        row = chains.loc[auth]
++        return {"auth_chain": auth, "label_chain": row["label_chain"],
++                "entity_id": row["entity_id"], "molecule": molecules.get(row["entity_id"])}
++
++    contacts = interface_by_chain(cif_text, partner_auth, cutoff, include_ligands=partner_ligands,
++                                  cif=cif)
++    job_options = {"cutoff": cutoff, "dataset": dataset, "pass_only": pass_only,
++                   "partner_ligands": partner_ligands}
++    rows, hit_tables = [], []
++    for auth, residues in contacts.items():
++        if not residues:
++            continue
++        row = {**describe(auth), "contact_residues": len(residues), "uniprot": None,
++               "status": None, "hits": 0, "detail": ""}
++        if not uniprot_accessions_for_entity(cif, row["entity_id"]):
++            row.update(status="skipped", detail="no UniProt reference: not a human gene product "
++                                                "(antibody, nanobody, peptide...)")
++        else:
++            job = Job(pdb_id=pdb_id, chain=auth, partners=partner_auth, **job_options)
++            try:
++                s = run_job(job, fetcher, outdir)
++            except (ValueError, RuntimeError) as exc:
++                row.update(status="failed", detail=str(exc))
++                warn(f"chain {auth} failed: {exc}")
++            else:
++                row.update(status="ok", uniprot=s["resolved"]["uniprot"], hits=s["hits"]["variants"])
++                warnings.extend(f"chain {auth}: {w}" for w in s["warnings"])
++                hit_tables.append(pd.read_csv(
++                    outdir / f"{pdb_id.upper()}_{auth}" / "variants_on_selection.tsv",
++                    sep="\t", dtype={"auth_label": str, "label_chain": str}))
++        rows.append(row)
++
++    contacted = pd.DataFrame(rows, columns=["auth_chain", "label_chain", "entity_id", "molecule",
++                                            "contact_residues", "uniprot", "status", "hits",
++                                            "detail"])
++    if not (contacted["status"] == "ok").any():
++        warn(f"No protein chain with a UniProt reference touches {partner_auth} "
++             f"within {cutoff} Å: nothing to look up in gnomAD.")
++    hits = (pd.concat(hit_tables, ignore_index=True)
++            .sort_values(["auth_chain", "uniprot_pos", "alt_aa"], ignore_index=True)
++            if hit_tables else pd.DataFrame(columns=["pdb_id", "auth_chain", "label_chain",
++                                                     "auth_label", "uniprot_pos", "ref_aa",
++                                                     "alt_aa"]))
++
++    job_dir = outdir / f"{pdb_id.upper()}_partner_{'_'.join(partner_auth)}"
++    job_dir.mkdir(parents=True, exist_ok=True)
++    hits.to_csv(job_dir / "variants_on_partner_interface.tsv", sep="\t", index=False)
++    contacted.to_csv(job_dir / "contacted_chains.tsv", sep="\t", index=False)
++    summary = {
++        "chainvar_version": __version__,
++        "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
++        "python": platform.python_version(), "biopython": Bio.__version__,
++        "pandas": pd.__version__,
++        "input": {"pdb_id": pdb_id, "partners": partners, **job_options},
++        "partners": [{"input": given, **describe(auth)} for given, auth in given_to_auth],
++        "contacted_chains": contacted.to_dict(orient="records"),
++        "hits": {"variants": len(hits), "residues": int(hits[["auth_chain", "uniprot_pos"]]
++                                                       .drop_duplicates().shape[0]),
++                 "chains": sorted(hits["auth_chain"].unique().tolist())},
++        "warnings": warnings,
++    }
++    (job_dir / "partner_summary.json").write_text(json.dumps(summary, indent=2, default=str))
++    log.info("Done: %d variants on %s touching %s -> %s", len(hits),
++             ", ".join(summary["hits"]["chains"]) or "no chain", ",".join(partner_auth), job_dir)
++    return summary
++
++
+ def _write_pymol(path: Path, pdb_id: str, chain: str, rm: pd.DataFrame, hits: pd.DataFrame) -> None:
+     """Tiny PyMOL script: an instant visual check long before we build a UI.

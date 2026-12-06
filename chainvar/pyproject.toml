@@ -1,0 +1,72 @@
+
+
+[build-system]
+# setuptools is the boring, battle-tested default. Boring is good for tools.
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chainvar"
+version = "0.1.0"           # Semantic versioning: MAJOR.MINOR.PATCH. 0.x = "API may still change".
+description = "Map population missense variants (gnomAD) onto specific chains of PDB structures via UniProt."
+readme = "README.md"
+requires-python = ">=3.10"  # Ubuntu 22.04 ships 3.10, 24.04 ships 3.12. Supporting both costs nothing.
+license = { text = "MIT" }
+authors = [{ name = "Artem" }]
+
+
+dependencies = [
+    "biopython>=1.83",   # PairwiseAligner, MMCIF2Dict, MMCIFParser, NeighborSearch. 1.82+ needed for Alignment.counts()
+    "pandas>=2.1",       # tabular joins between residue map and variant list
+    "numpy>=1.24",       # pulled in by pandas/biopython anyway; declared because we import it
+    "requests>=2.31",    # HTTP. urllib3 (comes with requests) gives us retry/backoff for free
+]
+
+[project.optional-dependencies]
+# Installed with: pip install -e ".[dev]"
+dev = [
+    "pytest>=8",         # tests
+    "ruff>=0.5",         # linter + formatter in one fast binary (replaces flake8 + black + isort)
+]
+# The desktop app (`chainvar app`): VMD, the mutation table and a terminal in
+# one window. Installed with: pip install -e ".[app]". VMD itself comes from
+# https://www.ks.uiuc.edu/Research/vmd/ (not on PyPI).
+app = [
+    "PyQt5>=5.15",       # the window; its wheels bundle Qt, nothing else to install
+]
+# Phase 2 (web interface). Not needed for the MVP; listed so the plan is visible.
+ui = [
+    "streamlit>=1.35",
+    "py3Dmol>=2.1",
+]
+
+[project.scripts]
+# After `pip install -e .`, this creates a `chainvar` command in your venv's bin/.
+# It calls the function `main` in src/chainvar/cli.py.
+chainvar = "chainvar.cli:main"
+
+[project.gui-scripts]
+# `chainvar-app` starts the desktop app (same as `chainvar app`).
+chainvar-app = "chainvar.app.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"chainvar.app" = ["icons/*.svg", "user_guide.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "network: hits live web APIs; skipped unless CHAINVAR_NETWORK_TESTS=1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F = pyflakes+pycodestyle basics, I = import sorting, B = bugbear (common bug patterns),
+# UP = pyupgrade (modern syntax). A small, high-signal set; add more later if you like.
+select = ["E", "F", "I", "B", "UP"]

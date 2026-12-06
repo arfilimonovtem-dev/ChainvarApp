@@ -1,0 +1,57 @@
+$ /home/professor/miniconda3/envs/dataenv/bin/python -m chainvar.view results/7KI0_R/mutation_table.tsv --title chainvar: 7KI0 chain R
+$ /home/professor/opt/vmd/bin/vmd -e view_in_vmd.vmd
+Info) VMD for LINUXAMD64, version 2.0.0 (March 25, 2026)
+Info) http://www.ks.uiuc.edu/Research/vmd/                         
+Info) Email questions and bug reports to vmd@ks.uiuc.edu           
+Info) Please include this reference in published work using VMD:   
+Info)    Humphrey, W., Dalke, A. and Schulten, K., `VMD - Visual   
+Info)    Molecular Dynamics', J. Molec. Graphics 1996, 14.1, 33-38.
+Info) -------------------------------------------------------------
+Info) Multithreading available, 8 CPUs.
+Info)   CPU features: SSE2 SSE4.1 AVX AVX2 FMA F16 AVX512F AVX512CD HT 
+Info) Free system memory: 7008MB (44%)
+Info) No CUDA accelerator devices available.
+/home/professor/miniconda3/envs/dataenv/lib/python3.12/site-packages/pandas/core/computation/expressions.py:23: UserWarning: Pandas requires version '2.10.2' or newer of 'numexpr' (version '2.10.1' currently installed).
+  from pandas.core.computation.check import NUMEXPR_INSTALLED
+Info) OpenGL renderer: Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)
+Info)   Features: STENCIL MSAA(4) MDE CVA MTX NPOT PP PS GLSL(OVFS) 
+Info)   Full GLSL rendering mode is available.
+Info)   Textures: 2-D (16384x16384), 3-D (512x512x512), Multitexture (8)
+OpenGLDisplayDevice) Creating OptiX RTRT context...
+OptiXRenderer) Error setting RT_GLOBAL_ATTRIBUTE_ENABLE_RTX!!!
+ERROR) OptiXRenderer) ERROR: Failed to load OptiX library (OptiXRenderer.C:1045
+ERROR) OptiXRenderer) Failed to create OptiX rendering context
+Info) Dynamically loaded 3 plugins in directory:
+Info) /home/professor/opt/vmd/lib/plugins/LINUXAMD64/molfile
+OpenGLDisplayDevice) OptiX RTRT context created.
+Info) Duplicate resname "4YS" for glycanReader.
+Info) Duplicate resname "YGA" for glycanReader.
+Info) The duplication indicates a conflict with residue names in the PDB, GLYCAM, or CHARMM databases. If you're not working with glycans that use these residue names, you can safely ignore this warning.
+Interactions plugin v1.0 loaded
+.
+Info) Using plugin pdb for structure file ./7KI0_model1.pdb
+Info) Using plugin pdb for coordinates from file ./7KI0_model1.pdb
+Info) Determining bond structure from distance search ...
+Info) Finished with coordinate file ./7KI0_model1.pdb.
+Info) Analyzing structure ...
+Info)    Atoms: 9242
+Info)    Bonds: 9378
+Info)    Angles: 0  Dihedrals: 0  Impropers: 0  Cross-terms: 0
+Info)    Bondtypes: 0  Angletypes: 0  Dihedraltypes: 0  Impropertypes: 0
+Info)    Residues: 1223
+Info)    Waters: 79
+Warning) Unusual bond between residues:  26 (protein) and 101 (none)
+Info)    Segments: 1
+Info)    Fragments: 90   Protein: 11   Nucleic: 0
+0
+0
+index 6051 to 9241
+index 6058 to 6078 6102 to 6108 6134 to 6147 6386 to 6406 6543 to 6583 6809 to 6819 6888 to 6896 6915 to 6922 6942 to 6949 6978 to 6989 7008 to 7019 7313 to 7323 7343 to 7349 7369 to 7377 7470 to 7478 7636 to 7646 7663 to 7679 7723 to 7734 8216 to 8222 8284 to 8297 8322 to 8332 8348 to 8355 8777 to 8784 8839 to 8849 8869 to 8877 8938 to 8944
+Info) In any publication of scientific results based in part or
+Info) completely on the use of the program STRIDE, please reference:
+Info)  Frishman,D & Argos,P. (1995) Knowledge-based secondary structure
+Info)  assignment. Proteins: structure, function and genetics, 23, 566-579.
+Info) VMD for LINUXAMD64, version 2.0.0 (March 25, 2026)
+Info) Exiting normally.
+OpenGLDisplayDevice) Destroying OptiX RTRT context...
+OpenGLDisplayDevice) OptiX RTRT context destroyed.

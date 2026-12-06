@@ -1,0 +1,1027 @@
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/cli.py chainvar/src/chainvar/cli.py
+--- orig/chainvar/src/chainvar/cli.py	2026-11-25 15:10:11.336287057 +0300
++++ chainvar/src/chainvar/cli.py	2026-12-05 22:29:37.043332520 +0300
+@@ -8,6 +8,10 @@
+ Why argparse (stdlib) and not click/typer? Zero extra dependencies, and for
+ two subcommands it is perfectly readable. Switch when the CLI grows, not before.
+ 
++After `run`, the easy-to-read mutation table opens in a window and the
++structure in VMD (variant residues red, the analysed chain blue). `--no-show`
++skips that; `batch` never opens windows.
++
+ Exit codes follow Unix convention: 0 = success, non-zero = failure. That lets
+ shell scripts, Makefiles and workflow managers (Snakemake/Nextflow) detect
+ failures automatically: `chainvar run ... && echo ok`.
+@@ -25,6 +29,7 @@
+ from chainvar import __version__
+ from chainvar.net import Fetcher, default_cache_dir
+ from chainvar.pipeline import Job, run_batch, run_job, run_partner_job
++from chainvar.view import show_results
+ 
+ 
+ def _common(p: argparse.ArgumentParser) -> None:
+@@ -69,6 +74,9 @@
+     run.add_argument("--partners", default=None,
+                      help="chain(s) whose contacts define interface residues, author or label "
+                           "id, e.g. 'P' or 'E' for semaglutide in 7KI0")
++    run.add_argument("--no-show", action="store_true",
++                     help="do not open the mutation table window and VMD after the run "
++                          "(files are written either way)")
+     _common(run)
+ 
+     batch = sub.add_parser("batch", help="many jobs from a TSV file")
+@@ -90,6 +98,17 @@
+         logging.getLogger("urllib3").setLevel(logging.WARNING)
+ 
+ 
++def _show(summary: dict, title: str, enabled: bool) -> None:
++    """Open the table window and VMD for one finished run (or just name the files)."""
++    out = Path(summary["output_dir"])
++    files = summary["files"]
++    vmd = out / files["vmd_script"] if files.get("vmd_script") else None
++    msgs = (show_results(out / files["mutation_table"], vmd, title) if enabled
++            else [f"Mutation table: {out / files['mutation_table']}"])
++    for m in msgs:
++        print(m, file=sys.stderr)
++
++
+ def main(argv: list[str] | None = None) -> int:
+     # argv=None -> argparse reads sys.argv. Accepting argv makes main() callable
+     # from tests: main(["run", "--pdb", "7KI0", ...]).
+@@ -116,6 +135,8 @@
+                 for w in summary["warnings"]:
+                     print(f"WARNING [{args.pdb} partner {args.partners}]: {w}", file=sys.stderr)
+                 failed = any(c["status"] == "failed" for c in summary["contacted_chains"])
++                _show(summary, f"chainvar: {args.pdb.upper()}, chains touching {args.partners}",
++                      not args.no_show)
+                 return 1 if failed else 0
+             for ch in [c.strip() for c in args.chain.split(",") if c.strip()]:
+                 job = Job(pdb_id=args.pdb, chain=ch, uniprot=args.uniprot,
+@@ -123,6 +144,7 @@
+                 summary = run_job(job, fetcher, args.out)
+                 for w in summary["warnings"]:
+                     print(f"WARNING [{args.pdb} {ch}]: {w}", file=sys.stderr)
++                _show(summary, f"chainvar: {args.pdb.upper()} chain {ch}", not args.no_show)
+             return 0
+ 
+         if args.command == "batch":
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/gnomad.py chainvar/src/chainvar/gnomad.py
+--- orig/chainvar/src/chainvar/gnomad.py	2026-11-25 15:03:18.338138208 +0300
++++ chainvar/src/chainvar/gnomad.py	2026-12-05 22:26:15.870815799 +0300
+@@ -22,6 +22,15 @@
+ across both as a simple combined estimate. The browser's "joint" frequency
+ is computed more carefully (it accounts for samples present in both sets);
+ switching to the `joint` field is a roadmap item once we verify its shape.
++
++VARIANT TYPES
++-------------
++missense_table keeps missense variants only (the main result). typed_variant_table
++also keeps synonymous and predicted loss-of-function (LoF) variants, labelled
++from VEP's consequence as gnomAD's browser groups them, plus LOFTEE's confidence
++(`lof`: HC/LC). LoF is a PREDICTION from the variant's consequence, not a
++measured effect. Whether a missense variant gains or loses function cannot be
++read from gnomAD at all, so chainvar does not label it.
+ """
+ 
+ from __future__ import annotations
+@@ -30,7 +39,7 @@
+ 
+ import pandas as pd
+ 
+-from chainvar.hgvs import parse_missense
++from chainvar.hgvs import ProteinChange, parse_coding_change, parse_missense
+ from chainvar.net import Fetcher
+ 
+ log = logging.getLogger(__name__)
+@@ -66,6 +75,9 @@
+       transcript_version
+       hgvsc
+       hgvsp
++      lof
++      lof_filter
++      lof_flags
+       flags
+       exome  { ac an filters }
+       genome { ac an filters }
+@@ -125,6 +137,36 @@
+     return sorted(set(out))
+ 
+ 
++def _variant_row(v: dict, change: ProteinChange) -> dict:
++    """One gnomAD variant -> one table row (the MISSENSE_COLUMNS schema)."""
++    ac, an = _sum_field(v, "ac"), _sum_field(v, "an")
++    filters = _filters(v)
++    return {
++        "variant_id": v["variant_id"],       # chrom-pos-ref-alt on the dataset's genome build
++        "rsids": ",".join(v.get("rsids") or []),
++        "hgvsc": v.get("hgvsc"),
++        "hgvsp": v.get("hgvsp"),
++        "protein_change": change.short,
++        "uniprot_pos": change.pos,           # verified against UniProt later, not assumed
++        "ref_aa": change.ref,
++        "alt_aa": change.alt,
++        "ac": ac,
++        "an": an,
++        "af": ac / an if an else None,
++        "filters": ",".join(filters),
++        "pass_qc": not filters,
++        "flags": ",".join(v.get("flags") or []),
++    }
++
++
++def _transcript(gene: dict) -> str:
++    mane = gene.get("mane_select_transcript") or {}
++    transcript = mane.get("ensembl_id") or gene.get("canonical_transcript_id")
++    if not transcript:
++        raise RuntimeError("gnomAD gene has neither MANE Select nor canonical transcript.")
++    return transcript
++
++
+ def missense_table(gene: dict) -> tuple[pd.DataFrame, str, dict]:
+     """Flatten the raw gene payload into one row per missense variant.
+ 
+@@ -132,10 +174,7 @@
+     and why. Always report what you threw away — silent filtering is how
+     pipelines lie to their users.
+     """
+-    mane = gene.get("mane_select_transcript") or {}
+-    transcript = mane.get("ensembl_id") or gene.get("canonical_transcript_id")
+-    if not transcript:
+-        raise RuntimeError("gnomAD gene has neither MANE Select nor canonical transcript.")
++    transcript = _transcript(gene)
+ 
+     stats = {"total_variants": 0, "not_missense": 0, "other_transcript": 0,
+              "unparsable_hgvsp": 0, "kept": 0}
+@@ -152,24 +191,7 @@
+         if change is None:
+             stats["unparsable_hgvsp"] += 1
+             continue
+-        ac, an = _sum_field(v, "ac"), _sum_field(v, "an")
+-        filters = _filters(v)
+-        rows.append({
+-            "variant_id": v["variant_id"],       # chrom-pos-ref-alt on the dataset's genome build
+-            "rsids": ",".join(v.get("rsids") or []),
+-            "hgvsc": v.get("hgvsc"),
+-            "hgvsp": v.get("hgvsp"),
+-            "protein_change": change.short,
+-            "uniprot_pos": change.pos,           # verified against UniProt later, not assumed
+-            "ref_aa": change.ref,
+-            "alt_aa": change.alt,
+-            "ac": ac,
+-            "an": an,
+-            "af": ac / an if an else None,
+-            "filters": ",".join(filters),
+-            "pass_qc": not filters,
+-            "flags": ",".join(v.get("flags") or []),
+-        })
++        rows.append(_variant_row(v, change))
+         stats["kept"] += 1
+ 
+     df = pd.DataFrame(rows, columns=list(MISSENSE_COLUMNS))
+@@ -180,3 +202,71 @@
+              transcript, stats["not_missense"], stats["other_transcript"],
+              stats["unparsable_hgvsp"])
+     return df, transcript, stats
++
++
++# ------------------------------------------------------------ typed table
++# VEP consequence -> (HGVS kind to expect, variant_type label). The LoF set is
++# gnomAD's own pLoF set (the consequences LOFTEE assesses). Splice-site and
++# ablation variants are LoF but change no single residue (gnomAD gives no
++# protein HGVS for them), so they cannot be placed on a structure; they are
++# counted in the stats instead. Everything else (start/stop lost, in-frame
++# indels, UTR, intron...) is outside the three labels and only counted.
++VARIANT_TYPES = {
++    "missense_variant": ("missense", "missense"),
++    "synonymous_variant": ("synonymous", "synonymous"),
++    "stop_gained": ("stop_gained", "LoF"),
++    "frameshift_variant": ("frameshift", "LoF"),
++    "splice_donor_variant": (None, "LoF"),
++    "splice_acceptor_variant": (None, "LoF"),
++    "transcript_ablation": (None, "LoF"),
++}
++TYPED_COLUMNS = {**MISSENSE_COLUMNS, "consequence": "object", "variant_type": "object",
++                 "lof": "object", "lof_filter": "object", "lof_flags": "object"}
++
++
++def typed_variant_table(gene: dict) -> tuple[pd.DataFrame, str, dict]:
++    """Like missense_table, for missense, synonymous and LoF variants together.
++
++    Missense rows are built exactly as in missense_table. variant_type is
++    'missense', 'synonymous' or 'LoF'; `lof` is LOFTEE's confidence for LoF
++    rows (HC = high, LC = low; empty when the payload has no LOFTEE field).
++    Only variants with a protein position are kept; stats count the rest.
++    """
++    transcript = _transcript(gene)
++    stats = {"total_variants": 0, "other_transcript": 0, "other_consequence": 0,
++             "lof_without_protein_position": 0, "unparsable_hgvsp": 0, "kept": 0,
++             "kept_by_type": {"missense": 0, "synonymous": 0, "LoF": 0}}
++    rows = []
++    for v in gene.get("variants") or []:
++        stats["total_variants"] += 1
++        if v.get("transcript_id") != transcript:
++            stats["other_transcript"] += 1
++            continue
++        consequence = v.get("consequence")
++        if consequence not in VARIANT_TYPES:
++            stats["other_consequence"] += 1
++            continue
++        kind, vtype = VARIANT_TYPES[consequence]
++        if kind is None:
++            stats["lof_without_protein_position"] += 1
++            continue
++        change = parse_coding_change(v.get("hgvsp"), kind)
++        if change is None:
++            stats["unparsable_hgvsp"] += 1
++            continue
++        rows.append({**_variant_row(v, change), "consequence": consequence,
++                     "variant_type": vtype, "lof": v.get("lof"),
++                     "lof_filter": v.get("lof_filter"),
++                     "lof_flags": v.get("lof_flags")})
++        stats["kept"] += 1
++        stats["kept_by_type"][vtype] += 1
++
++    df = pd.DataFrame(rows, columns=list(TYPED_COLUMNS))
++    if df.empty:
++        df = df.astype(TYPED_COLUMNS)
++    log.info("gnomAD typed: %d kept on %s (%s); %d LoF without a protein position, "
++             "%d other consequence, %d unparsable", stats["kept"], transcript,
++             ", ".join(f"{n} {t}" for t, n in stats["kept_by_type"].items()),
++             stats["lof_without_protein_position"], stats["other_consequence"],
++             stats["unparsable_hgvsp"])
++    return df, transcript, stats
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/hgvs.py chainvar/src/chainvar/hgvs.py
+--- orig/chainvar/src/chainvar/hgvs.py	2026-11-23 21:29:35.000000000 +0300
++++ chainvar/src/chainvar/hgvs.py	2026-12-05 22:27:18.286005347 +0300
+@@ -1,4 +1,8 @@
+-"""Parse protein-level HGVS strings (the 'p.' notation) for missense changes.
++"""Parse protein-level HGVS strings (the 'p.' notation).
++
++parse_missense is the strict missense parser the main tables rely on.
++parse_coding_change (bottom) reads the other classes chainvar labels:
++synonymous, stop gained and frameshift.
+ 
+ HGVS protein syntax for a substitution:  p.<Ref3><position><Alt3>
+     p.Ala316Thr   -> ref A, position 316, alt T
+@@ -20,7 +24,7 @@
+ import re
+ from typing import NamedTuple
+ 
+-from Bio.Data.IUPACData import protein_letters_3to1
++from Bio.Data.IUPACData import protein_letters_1to3, protein_letters_3to1
+ 
+ # Biopython's table uses 'Ala' style keys. Ter/stop is deliberately absent,
+ # so a nonsense variant fails the lookup and is rejected below.
+@@ -58,3 +62,64 @@
+     if ref is None or alt is None or ref == alt:
+         return None
+     return ProteinChange(ref, int(pos), alt)
++
++
++# ---------------------------------------------------------- typed changes
++# The same notation for the other coding classes chainvar labels. gnomAD's own
++# spellings, seen in real payloads (GLP1R, gnomAD v4), are listed first:
++#   synonymous   p.Ala2Ala   (HGVS also allows p.Ala2=)
++#   stop gained  p.Gln26Ter  (HGVS also allows p.Gln26*)
++#   frameshift   p.Gly3AlafsTer48, p.Gly3fs, and p.Met1? / p.Ala2? when the
++#                protein effect cannot be predicted (frameshift near the start)
++# The consequence (VEP's call) says which pattern to expect, and the HGVS must
++# then fit THAT pattern. A disagreement (e.g. VEP says stop_gained, HGVS reads
++# like a missense) returns None and is counted as unparsable, not guessed.
++_SUB_ANY_RE = re.compile(r"^p\.\(?([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|=|\*)\)?$")
++_FRAMESHIFT_RE = re.compile(r"^p\.\(?([A-Z][a-z]{2})(\d+)(?:[A-Z][a-z]{2})?(?:fs\S*|\?)\)?$")
++
++STOP = "*"         # alt of a stop-gained change (HGVS one-letter code for Ter)
++FRAMESHIFT = "fs"  # alt of a frameshift: no single new residue exists
++
++CODING_KINDS = ("missense", "synonymous", "stop_gained", "frameshift")
++
++
++def parse_coding_change(hgvsp: str | None, kind: str) -> ProteinChange | None:
++    """ProteinChange for an HGVS string of the given kind, else None.
++
++    kind is one of CODING_KINDS. alt is one-letter for missense, equal to ref
++    for synonymous, STOP ('*') for stop gained and FRAMESHIFT ('fs') for a
++    frameshift, so ProteinChange.short reads A316T, A316A, Q26*, G3fs.
++    """
++    if kind not in CODING_KINDS:
++        raise ValueError(f"Unknown kind {kind!r}; use one of {CODING_KINDS}")
++    if kind == "missense":
++        return parse_missense(hgvsp)
++    if not hgvsp:
++        return None
++    hgvsp = hgvsp.split(":")[-1].strip()
++    if kind == "frameshift":
++        m = _FRAMESHIFT_RE.match(hgvsp)
++        ref = _THREE_TO_ONE.get(m.group(1)) if m else None
++        return ProteinChange(ref, int(m.group(2)), FRAMESHIFT) if ref else None
++    m = _SUB_ANY_RE.match(hgvsp)
++    if not m:
++        return None
++    ref3, pos, alt3 = m.groups()
++    ref = _THREE_TO_ONE.get(ref3)
++    if ref is None:
++        return None
++    if kind == "synonymous" and alt3 in ("=", ref3):
++        return ProteinChange(ref, int(pos), ref)
++    if kind == "stop_gained" and alt3 in ("Ter", "*"):
++        return ProteinChange(ref, int(pos), STOP)
++    return None
++
++
++def three_letter(aa: str) -> str:
++    """One-letter code as used in the tables -> HGVS three-letter code for
++    display: 'A' -> 'Ala', STOP -> 'Ter', FRAMESHIFT -> 'fs'."""
++    if aa == STOP:
++        return "Ter"
++    if aa == FRAMESHIFT:
++        return "fs"
++    return protein_letters_1to3.get(aa, aa)
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/pdb.py chainvar/src/chainvar/pdb.py
+--- orig/chainvar/src/chainvar/pdb.py	2026-11-25 15:09:44.711212162 +0300
++++ chainvar/src/chainvar/pdb.py	2026-12-05 23:45:02.334703846 +0300
+@@ -36,6 +36,7 @@
+ 
+ from __future__ import annotations
+ 
++import functools
+ import io
+ import logging
+ from dataclasses import dataclass
+@@ -221,6 +222,19 @@
+             if pd.notna(n)}
+ 
+ 
++@functools.lru_cache(maxsize=2)
++def first_model(cif_text: str):
++    """Biopython model 1 of an mmCIF text (NMR entries have many models).
++
++    Parsing a large entry takes seconds, and a run needs the coordinates twice
++    (contacts, VMD export). The cache keeps the last two entries; callers must
++    not modify the returned object.
++    """
++    parser = MMCIFParser(QUIET=True)  # QUIET: don't spam warnings about every odd atom
++    structure = parser.get_structure("s", io.StringIO(cif_text))
++    return next(structure.get_models())
++
++
+ def interface_residues(cif_text: str, target_auth_chain: str,
+                        partner_auth_chains: list[str], cutoff: float = 4.5,
+                        include_ligands: bool = False, cif: dict | None = None,
+@@ -274,9 +288,7 @@
+         cif = parse_cif_dict(cif_text)
+     polymer = polymer_residue_keys(cif)
+ 
+-    parser = MMCIFParser(QUIET=True)  # QUIET: don't spam warnings about every odd atom
+-    structure = parser.get_structure("s", io.StringIO(cif_text))
+-    model = next(structure.get_models())  # first model (NMR entries have many)
++    model = first_model(cif_text)
+ 
+     chain_ids = {c.id for c in model}
+     if targets is None:
+@@ -284,6 +296,15 @@
+     for ch in [*targets, *partner_auth_chains]:
+         if ch not in chain_ids:
+             raise ValueError(f"Chain '{ch}' not in coordinates; have {sorted(chain_ids)}")
++    # A chain is always within any cutoff of itself: as its own partner, the
++    # whole chain would come back as "interface". Seen in practice: --chain F
++    # --partners R in 7KI0, where label F IS author R (384 residues, not 46).
++    own = [ch for ch in targets if ch in partner_auth_chains]
++    if own:
++        raise ValueError(f"Chain {_describe_chains(cif, own)} would be its own partner: every "
++                         "residue touches itself, so the whole chain would count as interface. "
++                         "A partner must be a different chain. Polymer chains in this entry: "
++                         f"{_describe_chains(cif)}")
+ 
+     def is_polymer(chain_id: str, res) -> bool:
+         # res.id = (hetero_flag, resseq, icode), e.g. (' ', 31, ' '), ('H_AIB', 8, ' ')
+@@ -322,6 +343,17 @@
+     return result
+ 
+ 
++def _describe_chains(cif: dict, auth_chains: list[str] | None = None) -> str:
++    """'R [label F] Glucagon-like peptide 1 receptor, P [label E] Semaglutide', for messages.
++    All polymer chains when auth_chains is None."""
++    table = chain_id_table(poly_seq_scheme(cif)).drop_duplicates("auth_chain")
++    names = entity_descriptions(cif)
++    if auth_chains is not None:
++        table = table[table["auth_chain"].isin(auth_chains)]
++    return ", ".join(f"{r.auth_chain} [label {r.label_chain}] {names.get(r.entity_id) or '?'}"
++                     for r in table.itertuples())
++
++
+ def resolve_auth_chains(cif: dict, chains: list[str]) -> list[str]:
+     """User-supplied chain ids -> author chain ids, for any chain that has atoms.
+ 
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/pipeline.py chainvar/src/chainvar/pipeline.py
+--- orig/chainvar/src/chainvar/pipeline.py	2026-11-25 15:09:54.921277889 +0300
++++ chainvar/src/chainvar/pipeline.py	2026-12-05 22:36:42.986623218 +0300
+@@ -17,6 +17,11 @@
+                                             ▼
+                      results/<PDB>_<chain>/  *.tsv, alignment.txt, summary.json, .pml
+ 
++The same join is repeated with the typed table (missense + synonymous + LoF):
++variants_on_selection_all_types.tsv in full, and mutation_table.tsv, one
++easy-to-read row per protein change. The missense-only tables above stay the
++main result and are written exactly as before. view.py adds a VMD scene.
++
+ Each step lives in its own module and is a (mostly) pure function; this file
+ just wires them together and writes outputs. That makes every step testable
+ alone and lets the future UI (Streamlit) call `run_job` directly.
+@@ -37,7 +42,8 @@
+ 
+ from chainvar import __version__
+ from chainvar.align import align_chain_to_uniprot
+-from chainvar.gnomad import fetch_gene_variants_raw, missense_table
++from chainvar.gnomad import fetch_gene_variants_raw, missense_table, typed_variant_table
++from chainvar.hgvs import three_letter
+ from chainvar.net import Fetcher
+ from chainvar.pdb import (
+     chain_id_table,
+@@ -52,6 +58,7 @@
+     uniprot_accessions_for_entity,
+ )
+ from chainvar.uniprot import fetch_uniprot
++from chainvar.view import write_vmd_view
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -60,6 +67,12 @@
+ MIN_IDENTITY = 0.90          # below this, the chain probably isn't this UniProt entry
+ MAX_REF_MISMATCH_FRAC = 0.02  # above this, gnomAD protein != UniProt canonical isoform
+ 
++# Easy-to-read table. Order of types within a residue: protein-changing first.
++MUTATION_TABLE_COLUMNS = ["chain", "residue", "uniprot_pos", "original", "mutated", "type",
++                          "n_gnomad_variants"]
++_TYPE_ORDER = {"missense": 0, "LoF": 1, "synonymous": 2}
++_LOF_KIND = {"stop_gained": "stop gained", "frameshift_variant": "frameshift"}
++
+ 
+ @dataclass
+ class Job:
+@@ -109,6 +122,65 @@
+     return labels
+ 
+ 
++def _ref_matches(variants: pd.DataFrame, seq: str) -> pd.Series:
++    # dtype=bool matters: a mask built from an empty list would be float64, and
++    # df[float_series] is a COLUMN selection that silently drops every column.
++    return pd.Series([(1 <= p <= len(seq)) and seq[p - 1] == r
++                      for p, r in zip(variants["uniprot_pos"], variants["ref_aa"], strict=True)],
++                     index=variants.index, dtype=bool)
++
++
++def _type_label(variant_type: str, consequence: str, lof: object) -> str:
++    """'missense', 'synonymous', 'LoF (stop gained)', 'LoF (frameshift, low confidence)'."""
++    if variant_type != "LoF":
++        return variant_type
++    detail = _LOF_KIND.get(consequence, consequence)
++    if lof == "LC":
++        detail += ", low confidence"
++    return f"LoF ({detail})"
++
++
++def mutation_table(hits_all: pd.DataFrame) -> pd.DataFrame:
++    """The easy-to-read table: one row per distinct protein change on the selection.
++
++    hits_all is a variants_on_selection_all_types table. Several gnomAD variants
++    can give the same protein change (two codons for one amino acid, several
++    frameshifts at one residue); they are collapsed into one row and counted in
++    n_gnomad_variants. Amino acids are HGVS three-letter codes: 'Ter' is a stop,
++    'fs' a frameshift, and a synonymous change repeats the original residue.
++    """
++    if hits_all.empty:
++        return pd.DataFrame(columns=MUTATION_TABLE_COLUMNS)
++    t = pd.DataFrame({
++        "chain": hits_all["auth_chain"].astype(str),
++        "residue": hits_all["auth_label"].astype(str),
++        "uniprot_pos": hits_all["uniprot_pos"].astype(int),
++        "original": hits_all["ref_aa"].map(three_letter),
++        "mutated": hits_all["alt_aa"].map(three_letter),
++        "type": [_type_label(v, c, lof) for v, c, lof in
++                 zip(hits_all["variant_type"], hits_all["consequence"], hits_all["lof"],
++                     strict=True)],
++        "_rank": hits_all["variant_type"].map(_TYPE_ORDER),
++        "_alt": hits_all["alt_aa"],   # sort like the main table: one-letter code
++    })
++    keys = ["chain", "residue", "uniprot_pos", "original", "mutated", "type", "_rank", "_alt"]
++    t = (t.groupby(keys, sort=False).size().reset_index(name="n_gnomad_variants")
++         .sort_values(["chain", "uniprot_pos", "_rank", "_alt", "type"], kind="stable")
++         .drop(columns=["_rank", "_alt"]).reset_index(drop=True))
++    return t[MUTATION_TABLE_COLUMNS]
++
++
++def _red_residues(hits_all: pd.DataFrame) -> list[tuple[str, str]]:
++    """Residues to draw red: a missense or LoF variant, observed in the model."""
++    changing = hits_all[(hits_all["variant_type"] != "synonymous") & hits_all["observed"]]
++    return list(dict.fromkeys(zip(changing["auth_chain"].astype(str),
++                                  changing["auth_label"].astype(str), strict=True)))
++
++
++def _hits_by_type(hits_all: pd.DataFrame) -> dict:
++    return {t: int((hits_all["variant_type"] == t).sum()) for t in _TYPE_ORDER}
++
++
+ # ------------------------------------------------------------------- core
+ def run_job(job: Job, fetcher: Fetcher, outdir: Path) -> dict:
+     warnings: list[str] = []
+@@ -174,13 +246,8 @@
+     # For each variant, the reference residue in HGVS must equal UniProt at that
+     # position. If many disagree, the transcript encodes a different isoform and
+     # every position would be shifted — results would look plausible and be wrong.
+-    # dtype=bool matters: a mask built from an empty list would be float64, and
+-    # df[float_series] is a COLUMN selection that silently drops every column.
+     seq = entry.sequence
+-    variants["ref_matches_uniprot"] = pd.Series(
+-        [(1 <= p <= len(seq)) and seq[p - 1] == r
+-         for p, r in zip(variants["uniprot_pos"], variants["ref_aa"], strict=True)],
+-        index=variants.index, dtype=bool)
++    variants["ref_matches_uniprot"] = _ref_matches(variants, seq)
+     n_bad = int((~variants["ref_matches_uniprot"]).sum())
+     frac_bad = n_bad / len(variants) if len(variants) else 0.0
+     if frac_bad > MAX_REF_MISMATCH_FRAC:
+@@ -191,6 +258,20 @@
+     if job.pass_only:
+         variants = variants[variants["pass_qc"].astype(bool)]
+ 
++    # 4c. The same variants plus synonymous and predicted-LoF ones, same checks.
++    # The missense rows of this table are the rows of `variants` (same builder).
++    typed, _, tstats = typed_variant_table(gene)
++    typed["ref_matches_uniprot"] = _ref_matches(typed, seq)
++    n_bad_typed = int((~typed["ref_matches_uniprot"]).sum())
++    typed = typed[typed["ref_matches_uniprot"]]
++    if job.pass_only:
++        typed = typed[typed["pass_qc"].astype(bool)]
++    has_loftee = any("lof" in v for v in gene.get("variants") or [])
++    if not has_loftee and tstats["kept_by_type"]["LoF"]:
++        warn("The gnomAD response has no LOFTEE field (recorded before chainvar asked for "
++             "it): LoF variants are labelled from their consequence alone, without "
++             "LOFTEE's high/low confidence. Rerun with --refresh to fetch it.")
++
+     # 5. Residues of interest -------------------------------------------------------
+     user_labels = parse_residue_spec(job.residues)
+     rm["in_user_list"] = rm["auth_label"].isin(user_labels)
+@@ -226,6 +307,12 @@
+     hits = (rm.loc[rm["selected"] & rm["uniprot_pos"].notna(), keep_cols]
+             .merge(variants, on="uniprot_pos", how="inner")
+             .sort_values(["uniprot_pos", "alt_aa"]))
++    hits_all = (rm.loc[rm["selected"] & rm["uniprot_pos"].notna(), keep_cols]
++                .merge(typed, on="uniprot_pos", how="inner")
++                .assign(_rank=lambda d: d["variant_type"].map(_TYPE_ORDER))
++                .sort_values(["uniprot_pos", "_rank", "alt_aa"], kind="stable")
++                .drop(columns="_rank"))
++    table = mutation_table(hits_all)
+ 
+     # Mark positions of the gene-wide table that the construct covers at all.
+     covered = set(rm["uniprot_pos"].dropna().astype(int))
+@@ -242,6 +329,13 @@
+     hits.to_csv(job_dir / "variants_on_selection.tsv", sep="\t", index=False)
+     (job_dir / "alignment.txt").write_text(aln.alignment_text)
+     _write_pymol(job_dir / "highlight.pml", chain.pdb_id, chain.auth_chain, rm, hits)
++    hits_all.to_csv(job_dir / "variants_on_selection_all_types.tsv", sep="\t", index=False)
++    table.to_csv(job_dir / "mutation_table.tsv", sep="\t", index=False)
++    vmd = write_vmd_view(job_dir, chain.pdb_id, cif_text, [chain.auth_chain],
++                         _red_residues(hits_all))
++    if vmd.not_in_model:
++        warn(f"{len(vmd.not_in_model)} variant residue(s) have no coordinates and are not "
++             f"drawn in VMD: {', '.join(lab for _, lab in vmd.not_in_model[:20])}")
+ 
+     summary = {
+         "chainvar_version": __version__,
+@@ -267,6 +361,18 @@
+                    "in_construct": int(variants["in_construct"].sum()),
+                    "observed_in_structure": int(variants["observed_in_structure"].sum())},
+         "hits": {"variants": len(hits), "residues": int(hits["uniprot_pos"].nunique())},
++        "variant_types": {
++            "gnomad": {**tstats, "ref_mismatch_dropped": n_bad_typed,
++                       "after_filters": _hits_by_type(typed), "loftee_annotation": has_loftee},
++            "hits": _hits_by_type(hits_all),
++            "hit_residues": int(hits_all["uniprot_pos"].nunique()),
++            "protein_changes": len(table),
++            "red_in_vmd": len(vmd.red_residues),
++        },
++        "output_dir": str(job_dir),
++        "files": {"mutation_table": "mutation_table.tsv",
++                  "variants_all_types": "variants_on_selection_all_types.tsv",
++                  "vmd_script": vmd.script.name, "vmd_structure": vmd.structure.name},
+         "warnings": warnings,
+     }
+     # default=str: makes numpy/pandas scalars JSON-serialisable without fuss.
+@@ -320,7 +426,7 @@
+                                   cif=cif)
+     job_options = {"cutoff": cutoff, "dataset": dataset, "pass_only": pass_only,
+                    "partner_ligands": partner_ligands}
+-    rows, hit_tables = [], []
++    rows, hit_tables, typed_tables = [], [], []
+     for auth, residues in contacts.items():
+         if not residues:
+             continue
+@@ -339,9 +445,11 @@
+             else:
+                 row.update(status="ok", uniprot=s["resolved"]["uniprot"], hits=s["hits"]["variants"])
+                 warnings.extend(f"chain {auth}: {w}" for w in s["warnings"])
+-                hit_tables.append(pd.read_csv(
+-                    outdir / f"{pdb_id.upper()}_{auth}" / "variants_on_selection.tsv",
+-                    sep="\t", dtype={"auth_label": str, "label_chain": str}))
++                chain_dir = outdir / f"{pdb_id.upper()}_{auth}"
++                read = dict(sep="\t", dtype={"auth_label": str, "label_chain": str})
++                hit_tables.append(pd.read_csv(chain_dir / "variants_on_selection.tsv", **read))
++                typed_tables.append(pd.read_csv(
++                    chain_dir / "variants_on_selection_all_types.tsv", **read))
+         rows.append(row)
+ 
+     contacted = pd.DataFrame(rows, columns=["auth_chain", "label_chain", "entity_id", "molecule",
+@@ -356,10 +464,20 @@
+                                                      "auth_label", "uniprot_pos", "ref_aa",
+                                                      "alt_aa"]))
+ 
++    hits_all = (pd.concat(typed_tables, ignore_index=True) if typed_tables
++                else pd.DataFrame(columns=[*hits.columns, "variant_type", "consequence", "lof"]))
++    table = mutation_table(hits_all)
++
+     job_dir = outdir / f"{pdb_id.upper()}_partner_{'_'.join(partner_auth)}"
+     job_dir.mkdir(parents=True, exist_ok=True)
+     hits.to_csv(job_dir / "variants_on_partner_interface.tsv", sep="\t", index=False)
++    hits_all.to_csv(job_dir / "variants_on_partner_interface_all_types.tsv", sep="\t",
++                    index=False)
++    table.to_csv(job_dir / "mutation_table.tsv", sep="\t", index=False)
+     contacted.to_csv(job_dir / "contacted_chains.tsv", sep="\t", index=False)
++    analysed = contacted.loc[contacted["status"] == "ok", "auth_chain"].tolist()
++    vmd = (write_vmd_view(job_dir, pdb_id, cif_text, analysed, _red_residues(hits_all))
++           if analysed else None)
+     summary = {
+         "chainvar_version": __version__,
+         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+@@ -371,6 +489,13 @@
+         "hits": {"variants": len(hits), "residues": int(hits[["auth_chain", "uniprot_pos"]]
+                                                        .drop_duplicates().shape[0]),
+                  "chains": sorted(hits["auth_chain"].unique().tolist())},
++        "variant_types": {"hits": _hits_by_type(hits_all), "protein_changes": len(table),
++                          "red_in_vmd": len(vmd.red_residues) if vmd else 0},
++        "output_dir": str(job_dir),
++        "files": {"mutation_table": "mutation_table.tsv",
++                  "variants_all_types": "variants_on_partner_interface_all_types.tsv",
++                  "vmd_script": vmd.script.name if vmd else None,
++                  "vmd_structure": vmd.structure.name if vmd else None},
+         "warnings": warnings,
+     }
+     (job_dir / "partner_summary.json").write_text(json.dumps(summary, indent=2, default=str))
+diff -ruN -x __pycache__ -x '*.egg-info' orig/chainvar/src/chainvar/view.py chainvar/src/chainvar/view.py
+--- orig/chainvar/src/chainvar/view.py	1970-01-01 02:00:00.000000000 +0200
++++ chainvar/src/chainvar/view.py	2026-12-05 23:33:25.157302865 +0300
+@@ -0,0 +1,355 @@
++"""Looking at a result: a VMD scene and a table window, opened after `chainvar run`.
++
++Two independent pieces:
++
++* write_vmd_view (called by the pipeline for every run) writes the first
++  model of the entry as a PDB file plus a VMD script that colours it:
++      blue   = the analysed chain(s)
++      red    = residues carrying a missense or LoF variant on the selection
++      silver = every other chain
++  Synonymous variants do not change the protein, so a residue that carries
++  only synonymous variants stays blue.
++* show_results (called by the CLI, `run` only) opens the easy-to-read
++  mutation table in a small Tk window and the VMD script in VMD. Both are
++  separate processes, so the command returns at once and the windows stay
++  open after it exits. `--no-show` turns this off; batch runs never open
++  windows.
++
++WHY ATOM INDICES IN THE VMD SCRIPT
++VMD versions differ in how they name chains and residues of an mmCIF file
++(author or label ids). The script therefore selects atoms by their index in
++the PDB file written next to it, and those indices are read back from that
++very file, so they are exactly what VMD will load. Readable residue labels
++are listed in the script's comments.
++
++Run `python -m chainvar.view results/7KI0_R/mutation_table.tsv` to reopen a
++table window by hand.
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import logging
++import os
++import re
++import shutil
++import subprocess
++import sys
++from collections.abc import Iterable
++from dataclasses import dataclass
++from pathlib import Path
++
++from Bio.PDB import PDBIO, MMCIFIO
++from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++
++from chainvar import __version__
++from chainvar.pdb import first_model
++
++log = logging.getLogger(__name__)
++
++VMD_SCRIPT = "view_in_vmd.vmd"
++VMD_ENV = "CHAINVAR_VMD"      # path to the vmd executable, if it is not on PATH
++VIEWER_LOG = "viewer.log"     # stderr of the table window and VMD, next to the results
++
++# VMD's default colour ids
++BLUE, RED, SILVER = 0, 1, 6
++
++# Limits of the fixed-column PDB format
++_PDB_MAX_ATOMS = 99_999
++_PDB_RESSEQ = range(-999, 10_000)
++
++_LABEL_RE = re.compile(r"^(-?\d+)([A-Za-z]?)$")
++
++
++@dataclass
++class VmdView:
++    script: Path
++    structure: Path
++    analysed: str           # VMD selection of the analysed chain(s)
++    variants: str           # VMD selection of the red residues ('' if none)
++    red_residues: list[tuple[str, str]]   # (auth chain, auth label) drawn red
++    not_in_model: list[tuple[str, str]]   # red candidates without coordinates
++
++
++# ----------------------------------------------------------- VMD export
++def _write_structure(model, base: Path) -> Path:
++    """Write the model as PDB when the format can hold it, else as mmCIF."""
++    atoms = sum(1 for _ in model.get_atoms())
++    fits_pdb = (atoms <= _PDB_MAX_ATOMS
++                and all(len(ch.id) == 1 for ch in model)
++                and all(r.id[1] in _PDB_RESSEQ for r in model.get_residues()))
++    if fits_pdb:
++        path, io = base.with_suffix(".pdb"), PDBIO()
++    else:
++        path, io = base.with_suffix(".cif"), MMCIFIO()
++    io.set_structure(model)
++    io.save(str(path))
++    return path
++
++
++def _atom_residues(path: Path) -> list[tuple[str, int, str]]:
++    """(chain, resseq, icode) of every atom, in file order = VMD's index order."""
++    if path.suffix == ".pdb":
++        out = []
++        for line in path.read_text().splitlines():
++            if line.startswith(("ATOM  ", "HETATM")):
++                out.append((line[21], int(line[22:26]), line[26].strip()))
++        return out
++    d = MMCIF2Dict(str(path))
++    codes = d.get("_atom_site.pdbx_PDB_ins_code", ["?"] * len(d["_atom_site.auth_seq_id"]))
++    return [(ch, int(num), "" if ic in ("?", ".") else ic)
++            for ch, num, ic in zip(d["_atom_site.auth_asym_id"], d["_atom_site.auth_seq_id"],
++                                   codes, strict=True)]
++
++
++def _index_selection(indices: Iterable[int]) -> str:
++    """[0,1,2,3,7,9,10] -> 'index 0 to 3 7 9 to 10' (VMD range syntax)."""
++    idx = sorted(set(indices))
++    if not idx:
++        return ""
++    runs, start = [], idx[0]
++    for prev, cur in zip(idx, [*idx[1:], None]):
++        if cur != prev + 1:
++            runs.append(str(start) if start == prev else f"{start} to {prev}")
++            start = cur
++    return "index " + " ".join(runs)
++
++
++def _split_label(label: str) -> tuple[int, str]:
++    m = _LABEL_RE.match(str(label))
++    if not m:
++        raise ValueError(f"Bad author residue label {label!r}")
++    return int(m.group(1)), m.group(2).upper()
++
++
++def write_vmd_view(job_dir: Path, pdb_id: str, cif_text: str, chains: list[str],
++                   red_residues: Iterable[tuple[str, str]]) -> VmdView:
++    """Write <PDB>_model1.pdb (or .cif) and view_in_vmd.vmd into job_dir.
++
++    chains: author ids of the analysed chain(s), drawn blue.
++    red_residues: (author chain, author label) pairs drawn red, e.g. ('R', '52A').
++    """
++    model = first_model(cif_text)
++    structure = _write_structure(model, job_dir / f"{pdb_id.upper()}_model1")
++    atoms = _atom_residues(structure)
++
++    wanted = sorted(set(red_residues), key=lambda r: (r[0], *_split_label(r[1])))
++    keys = {r: (r[0], *_split_label(r[1])) for r in wanted}
++    present = set(atoms)
++    red = [r for r in wanted if keys[r] in present]
++    missing = [r for r in wanted if keys[r] not in present]
++    red_keys = {keys[r] for r in red}
++
++    analysed = _index_selection(i for i, a in enumerate(atoms) if a[0] in chains)
++    variants = _index_selection(i for i, a in enumerate(atoms) if a in red_keys)
++    if not analysed:
++        raise ValueError(f"Chain(s) {chains} have no atoms in {structure.name}")
++
++    script = job_dir / VMD_SCRIPT
++    script.write_text(_vmd_script(pdb_id, structure.name, chains, analysed, variants,
++                                  red, missing))
++    return VmdView(script, structure, analysed, variants, red, missing)
++
++
++def _wrap(items: list[str], prefix: str = "#   ", width: int = 92) -> list[str]:
++    lines, cur = [], prefix
++    for it in items:
++        if len(cur) + len(it) + 1 > width and cur.strip("# "):
++            lines.append(cur.rstrip())
++            cur = prefix
++        cur += it + " "
++    if cur.strip("# "):
++        lines.append(cur.rstrip())
++    return lines
++
++
++def _vmd_script(pdb_id: str, structure: str, chains: list[str], analysed: str, variants: str,
++                red: list[tuple[str, str]], missing: list[tuple[str, str]]) -> str:
++    fmt = "pdb" if structure.endswith(".pdb") else "pdbx"
++    lines = [
++        f"# chainvar {__version__}: VMD view of {pdb_id.upper()}, analysed chain(s) "
++        f"{', '.join(chains)}",
++        "#   blue   = analysed chain(s)",
++        f"#   red    = residues with a missense or LoF variant on the selection ({len(red)}):",
++        *_wrap([f"{c}:{lab}" for c, lab in red] or ["(none)"]),
++    ]
++    if missing:
++        lines += ["#   not drawn, no coordinates in the model (unobserved residues):",
++                  *_wrap([f"{c}:{lab}" for c, lab in missing])]
++    lines += [
++        "#   silver = every other chain",
++        f"# Open with:  vmd -e {VMD_SCRIPT}",
++        f"# Atoms are selected by their index in {structure} (next to this file),",
++        "# so the selections do not depend on how a VMD version names chains.",
++        "",
++        "set here [file dirname [file normalize [info script]]]",
++        f"mol new [file join $here {structure}] type {fmt} waitfor all",
++        "set m [molinfo top]",
++        "mol delrep 0 $m",
++        f"set analysed {{{analysed}}}",
++        f"set variants {{{variants}}}",
++        "",
++        "mol representation NewCartoon",
++        "mol material Opaque",
++        f"mol color ColorID {SILVER}",
++        'mol selection "not water and not ($analysed)"',
++        "mol addrep $m",
++        f"mol color ColorID {BLUE}",
++    ]
++    if variants:
++        lines += [
++            'mol selection "($analysed) and not ($variants)"',
++            "mol addrep $m",
++            f"mol color ColorID {RED}",
++            'mol selection "$variants"',
++            "mol addrep $m",
++            "mol representation Licorice 0.3 12.0 12.0",
++            'mol selection "($variants) and not name N C O and not hydrogen"',
++            "mol addrep $m",
++        ]
++    else:
++        lines += ['mol selection "$analysed"', "mol addrep $m"]
++    lines += ["display resetview", ""]
++    return "\n".join(lines)
++
++
++# ----------------------------------------------------------- launching
++def can_display() -> bool:
++    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
++
++
++def find_vmd() -> str | None:
++    return os.environ.get(VMD_ENV) or shutil.which("vmd")
++
++
++def _spawn(cmd: list[str], log: Path, cwd: Path | None = None,
++           hold_stdin: bool = False) -> subprocess.Popen:
++    """Start a window program detached from this terminal.
++
++    A new session lets it survive the CLI exiting and never stop on terminal
++    input. Output goes to a log file, NOT to our stdout/stderr: a window
++    holding those open would make `chainvar run ... | tee` wait until it closes.
++
++    hold_stdin: VMD reads Tcl commands from stdin and QUITS at end of input
++    (seen with VMD 2.0.0, although its help says that needs -eofexit), so
++    /dev/null closes it right after the script ran. Instead its stdin is an
++    empty pipe whose write end only VMD itself holds (pass_fds): the pipe
++    never reaches end of input while VMD runs, and closes when VMD exits, so
++    no helper process is left behind.
++    """
++    with open(log, "a") as fh:
++        fh.write(f"$ {' '.join(map(str, cmd))}\n")
++        fh.flush()
++        if not hold_stdin:
++            return subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=fh,
++                                    stderr=fh, start_new_session=True)
++        read_end, write_end = os.pipe()
++        try:
++            return subprocess.Popen(cmd, cwd=cwd, stdin=read_end, stdout=fh, stderr=fh,
++                                    pass_fds=(write_end,), start_new_session=True)
++        finally:
++            os.close(read_end)
++            os.close(write_end)
++
++
++def show_results(table: Path, vmd_script: Path | None, title: str) -> list[str]:
++    """Open the table window and VMD. Returns messages for the user."""
++    msgs = [f"Mutation table: {table}"]
++    if vmd_script is not None:
++        msgs.append(f"VMD script:     {vmd_script}")
++    if not can_display():
++        msgs.append("No graphical display (DISPLAY is not set): windows not opened.")
++        return msgs
++    log = table.parent / VIEWER_LOG
++    _spawn([sys.executable, "-m", "chainvar.view", str(table), "--title", title], log)
++    if vmd_script is None:
++        return msgs
++    vmd = find_vmd()
++    if vmd is None:
++        msgs.append(f"VMD not found: install it (https://www.ks.uiuc.edu/Research/vmd/) or set "
++                    f"{VMD_ENV}=/path/to/vmd, then run:  vmd -e {vmd_script}")
++        return msgs
++    _spawn([vmd, "-e", vmd_script.name], log, cwd=vmd_script.parent, hold_stdin=True)
++    msgs.append(f"VMD started ({vmd}); if no window appears, see {log}")
++    return msgs
++
++
++# ----------------------------------------------------------- table window
++_TYPE_TAGS = {"missense": "missense", "synonymous": "synonymous"}   # LoF (...) -> 'lof'
++
++
++def _sort_key(value: str):
++    m = _LABEL_RE.match(value)
++    return (0, int(m.group(1)), m.group(2)) if m else (1, 0, value)
++
++
++def table_window(table: Path, title: str | None = None) -> None:
++    """Show a mutation_table.tsv in a Tk window (blocks until it is closed)."""
++    import tkinter as tk
++    from tkinter import ttk
++
++    with open(table, newline="") as fh:
++        reader = csv.reader(fh, delimiter="\t")
++        header = next(reader)
++        rows = list(reader)
++
++    type_col = header.index("type") if "type" in header else None
++    counts: dict[str, int] = {}
++    if type_col is not None:
++        for r in rows:
++            key = "LoF" if r[type_col].startswith("LoF") else r[type_col]
++            counts[key] = counts.get(key, 0) + 1
++
++    root = tk.Tk()
++    root.title(title or f"chainvar: {table.parent.name}")
++    widths = {col: 8 * max([len(col), *(len(r[i]) for r in rows)]) + 24
++              for i, col in enumerate(header)}
++    root.geometry(f"{min(sum(widths.values()) + 40, 1400)}x560")
++
++    summary = f"{len(rows)} protein changes"
++    if counts:
++        summary += ": " + ", ".join(f"{n} {t}" for t, n in sorted(counts.items()))
++    ttk.Label(root, text=f"{summary}\nSaved as {table.resolve()}", justify="left",
++              padding=(8, 6)).pack(anchor="w")
++
++    frame = ttk.Frame(root)
++    frame.pack(fill="both", expand=True, padx=8, pady=(0, 8))
++    tree = ttk.Treeview(frame, columns=header, show="headings")
++    scroll = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
++    tree.configure(yscrollcommand=scroll.set)
++    tree.pack(side="left", fill="both", expand=True)
++    scroll.pack(side="right", fill="y")
++
++    def sort_by(col: str, reverse: bool = False) -> None:
++        items = [(tree.set(k, col), k) for k in tree.get_children("")]
++        items.sort(key=lambda t: _sort_key(t[0]), reverse=reverse)
++        for pos, (_, k) in enumerate(items):
++            tree.move(k, "", pos)
++        tree.heading(col, command=lambda: sort_by(col, not reverse))
++
++    for col in header:
++        tree.heading(col, text=col, command=lambda c=col: sort_by(c))
++        tree.column(col, width=widths[col], minwidth=40, anchor="w")
++    tree.tag_configure("lof", background="#f8d7da")
++    tree.tag_configure("synonymous", foreground="#777777")
++    for r in rows:
++        tag = ""
++        if type_col is not None:
++            tag = _TYPE_TAGS.get(r[type_col], "lof" if r[type_col].startswith("LoF") else "")
++        tree.insert("", "end", values=r, tags=(tag,))
++    root.mainloop()
++
++
++def main(argv: list[str] | None = None) -> int:
++    p = argparse.ArgumentParser(prog="python -m chainvar.view",
++                                description="Show a chainvar mutation_table.tsv in a window.")
++    p.add_argument("table", type=Path)
++    p.add_argument("--title", default=None)
++    args = p.parse_args(argv)
++    table_window(args.table, args.title)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

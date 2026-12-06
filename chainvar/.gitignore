@@ -1,0 +1,32 @@
+# --- Python build / runtime junk -------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Virtual environment ---------------------------------------------------
+# Never commit a venv: it is machine-specific (absolute paths, compiled wheels).
+# The *recipe* (pyproject.toml + requirements.lock) is what goes in git.
+.venv/
+
+# --- Tool caches -----------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+
+# --- Data produced by the pipeline -----------------------------------------
+# Raw downloads are re-fetchable and can be large; results are regenerable
+# from code + inputs. Commit code, not outputs.
+data/cache/
+results/
+
+# --- Kept locally, not part of the published repository --------------------
+# Leading "/" anchors to this folder: only chainvar/tests and chainvar/examples
+# are ignored, not a folder of the same name deeper in the package.
+/tests/
+/examples/
+
+# --- Editors / OS ----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store

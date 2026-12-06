@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- chainvar app icon: a navy-blue Eye of Horus on yellow; the eyeball is a red warning sign. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#FFC929"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="52" ry="52" fill="url(#bg)"
+        stroke="#D9A800" stroke-width="6"/>
+  <g transform="translate(-4,-8)">
+    <g fill="#1B2A6B" stroke="none">
+      <!-- eyebrow -->
+      <path d="M 40 94 C 76 58, 150 50, 224 64 L 222 82 C 152 70, 84 78, 50 106 Z"/>
+      <!-- line from the outer corner of the eye -->
+      <path d="M 176 122 L 226 122 L 226 136 L 184 136 Z"/>
+      <!-- teardrop marking -->
+      <path d="M 92 170 L 106 172 L 100 212 L 110 230 L 80 230 L 88 212 Z"/>
+    </g>
+    <!-- spiral marking -->
+    <path d="M 134 170 C 144 202, 172 216, 198 210 C 220 204, 222 178, 204 172 C 190 168, 182 184, 194 190"
+          fill="none" stroke="#1B2A6B" stroke-width="12" stroke-linecap="round"/>
+    <!-- the eye -->
+    <path d="M 44 136 C 72 80, 150 76, 184 128 C 154 174, 82 182, 44 136 Z" fill="#FFFFFF"
+          stroke="#1B2A6B" stroke-width="11" stroke-linejoin="round"/>
+    <!-- the eyeball: a red warning sign -->
+    <path d="M 112 104 L 137 148 L 87 148 Z" fill="#D62828" stroke="#D62828" stroke-width="9"
+          stroke-linejoin="round"/>
+    <rect x="108.75" y="116" width="6.5" height="19" rx="3.25" fill="#FFFFFF"/>
+    <circle cx="112" cy="142" r="3.9" fill="#FFFFFF"/>
+  </g>
+</svg>

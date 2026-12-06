@@ -1,0 +1,610 @@
+==============================================================================
+                      CHAINVAR - USER GUIDE AND MANUAL
+                         version 0.1.0, December 2026
+==============================================================================
+
+This guide explains how to use chainvar, from the first start to reading the
+results. Part 1 gets you started in a few minutes. Part 2 is the manual: every
+pane, menu, command and file, and what to do when something goes wrong.
+
+You can open this guide at any time in the app: Help > User guide, or F1.
+
+
+CONTENTS
+
+  PART 1  GETTING STARTED
+     1. What chainvar does
+     2. What you need
+     3. Installing (once)
+     4. Your first analysis, step by step
+
+  PART 2  MANUAL
+     5. The window
+     6. The terminal pane
+     7. The mutation table pane
+     8. The structure panes (VMD)
+     9. Menus and buttons
+    10. Commands
+    11. Result files
+    12. Where things are kept
+    13. Troubleshooting
+    14. Uninstalling
+    15. Words used in this guide
+
+
+##############################################################################
+  PART 1  GETTING STARTED
+##############################################################################
+
+
+1. WHAT CHAINVAR DOES
+=====================
+
+Most drugs work by binding to a protein. People differ in their genes, so the
+protein a drug binds can be slightly different from one person to another.
+chainvar shows where that happens.
+
+You give chainvar a protein structure from the Protein Data Bank (PDB) and one
+chain of it. chainvar then:
+
+  * finds the human genetic variants that change that protein, in gnomAD (a
+    public database of the genomes of hundreds of thousands of people),
+  * works out which residue (amino acid) of the structure each variant hits,
+  * shows the result as a table, and in 3D with the affected residues in red.
+
+It can limit the search to the place where a partner binds, for example a
+drug. That place is called the interface.
+
+
+2. WHAT YOU NEED
+================
+
+  * Linux with a graphical desktop. chainvar was tested on Linux Mint with
+    the Cinnamon desktop. The 3D view sits inside the chainvar window only on
+    an X11 session; otherwise it opens in its own windows.
+  * Python 3.10 or newer, with chainvar and PyQt5 installed (section 3).
+  * VMD, the 3D molecule viewer, free for academic use:
+        https://www.ks.uiuc.edu/Research/vmd/
+    Without VMD, the table and the terminal still work.
+  * An internet connection the first time you analyse a protein. chainvar
+    keeps everything it downloads, so the same analysis later works offline.
+
+
+3. INSTALLING (ONCE)
+====================
+
+Open a normal terminal, go to the chainvar folder, and activate the Python
+environment you want to use (for example: conda activate myenv, or
+source .venv/bin/activate). Then type:
+
+    pip install -e ".[app]"
+
+This installs chainvar and PyQt5 (the window toolkit). Then go to the folder
+you want to work in (your project folder) and type:
+
+    chainvar app --install
+
+This adds chainvar to your applications menu and puts a chainvar icon on your
+Desktop. It also remembers the project folder: the terminal inside the app
+will always start there, and results are saved there, in "results". To choose
+another project folder:
+
+    chainvar app --install --workspace /path/to/your/folder
+
+Nothing else needs to be set up. The app always uses the Python environment
+you installed it from, and its terminal activates that environment for you.
+
+
+4. YOUR FIRST ANALYSIS, STEP BY STEP
+====================================
+
+Step 1. Start chainvar.
+        Click the chainvar icon on your Desktop, or find "chainvar" in the
+        applications menu, or type  chainvar app  in a terminal. After a few
+        seconds VMD appears in the two panes at the top.
+
+Step 2. Run an analysis.
+        Click into the Terminal pane (bottom left), type this line and press
+        Enter:
+
+            chainvar run --pdb 7KI0 --chain R --partners P --pass-only
+
+        What it means:
+          --pdb 7KI0     the PDB entry 7KI0: the GLP-1 receptor bound to the
+                         drug semaglutide
+          --chain R      analyse chain R, the receptor
+          --partners P   look only at receptor residues that touch chain P,
+                         the drug (the interface)
+          --pass-only    keep only variants that passed gnomAD's quality
+                         checks
+
+Step 3. Wait.
+        The first time, it can take up to a minute: chainvar downloads the
+        structure and the variants (gnomAD is deliberately asked slowly). The
+        terminal shows what is happening. At the end it says:
+            Shown in the chainvar app (table and VMD panes).
+
+Step 4. Look at the result.
+        The mutation table (bottom right) lists every protein change found,
+        one per row. Its first line sums it up, for example:
+            74 protein changes: 44 missense, 5 LoF, 25 synonymous
+        The structure (top left) shows the receptor in blue, the residues
+        with variants in red and all other chains in silver.
+
+Step 5. Explore.
+        Click a row in the table: that residue lights up as a yellow sphere
+        in the structure. Double-click a row: the view also zooms in on it.
+        Drag with the left mouse button in the structure to turn it.
+
+Step 6. Find your files.
+        Everything is saved in the folder results/7KI0_R inside your project
+        folder. To see it again later, type  chainvar show results/7KI0_R
+        in the app's terminal, or use File > Open results folder.
+
+That is all you need for everyday use. The rest of this guide is the manual.
+
+
+##############################################################################
+  PART 2  MANUAL
+##############################################################################
+
+
+5. THE WINDOW
+=============
+
+The window has four panes:
+
+    +--------------------------------+------------------------+
+    |  Structure                     |  VMD controls          |
+    |  (the 3D view)                 |  (VMD's own window)    |
+    |                                |                        |
+    |                                +------------------------+
+    +--------------------------------+  Mutation table        |
+    |  Terminal                      |                        |
+    |                                |                        |
+    +--------------------------------+------------------------+
+    |  status bar: Python environment | project folder | VMD  |
+    +---------------------------------------------------------+
+
+  * Each pane has a yellow title bar with its name, a short note, and its
+    buttons on the right.
+  * Drag the borders between panes to make them bigger or smaller.
+    Window > Reset layout puts them back. The window remembers its size and
+    layout for next time.
+  * The status bar at the bottom shows the Python environment the terminal
+    uses, the project folder, and whether VMD is ready.
+
+
+6. THE TERMINAL PANE
+====================
+
+The terminal is an ordinary Linux terminal (bash). When it starts:
+
+  * it is already in your project folder,
+  * chainvar's Python environment is already active (conda, venv or any
+    other kind; you never have to type "activate"),
+  * your own settings (~/.bashrc: prompt, aliases) are loaded as usual.
+
+Anything you can do in a normal terminal you can do here: list files, edit
+with nano, read with less, run Python. The difference: a  chainvar run  or
+chainvar show  typed here shows its result in the app's panes instead of
+opening new windows.
+
+Keys and mouse:
+
+    Select text ............ drag with the left mouse button;
+                             double-click selects one word
+    Copy ................... Ctrl+Shift+C, or right-click > Copy
+    Paste .................. Ctrl+Shift+V, Shift+Insert, or right-click >
+                             Paste; a middle click pastes the text you
+                             selected last
+    Stop a running command . Ctrl+C
+    Scroll back ............ mouse wheel, or Shift+PageUp / Shift+PageDown
+    Bigger / smaller text .. Ctrl+Plus / Ctrl+Minus (or the Terminal menu)
+    Clear the screen ....... type  clear ; Terminal > Clear scrollback also
+                             forgets the old lines
+
+Note: Ctrl+C and Ctrl+V do NOT copy and paste in a terminal. Ctrl+C stops the
+running command, as in every Linux terminal. Use Ctrl+Shift+C and
+Ctrl+Shift+V.
+
+If you type  exit , the shell ends; press Enter to start a new one. The
+Restart button in the title bar (or Terminal > Restart shell) does the same
+at any time.
+
+Full-screen programs such as less, nano and top work. Mouse clicks inside
+them do not (the mouse wheel sends arrow keys instead).
+
+
+7. THE MUTATION TABLE PANE
+==========================
+
+The table shows the file mutation_table.tsv of the result. One row is one
+protein change. The first line above the table counts them by type; the
+second line is the file's location.
+
+Columns
+
+    Chain     the chain the residue is on (the chain letter of the PDB file)
+    Residue   the residue number as in the PDB file and in papers about that
+              structure
+    UniProt   the residue's position in the reference protein sequence
+              (UniProt); usually the same number, but not always
+    From      the amino acid in the normal (reference) protein
+    To        the amino acid after the change. Special values:
+                Ter  = stop: the protein is cut off here
+                fs   = frameshift: everything after this point is garbled
+                the same as From = synonymous (no change in the protein)
+    Type      missense, synonymous or LoF (see below)
+    Variants  how many different gnomAD variants give this same protein
+              change (different DNA changes can give the same amino acid)
+
+Types of change
+
+    missense     One amino acid is swapped for another. The protein changes
+                 at this spot. These are the main result.
+    synonymous   The DNA changes, but the amino acid stays the same, so the
+                 protein does not change. Shown in grey.
+    LoF          "Loss of function": the change is expected to break the
+                 protein, because it puts a stop signal in the middle
+                 ("stop gained") or shifts the reading frame ("frameshift").
+                 Shown in pink. This is a prediction from the type of change,
+                 not a measurement. "low confidence" means gnomAD's own check
+                 doubts the prediction (for example near the end of the
+                 protein).
+
+chainvar does not say whether a missense change makes the protein work better
+or worse: the variant databases do not contain that information.
+
+Using the table
+
+  * Click a column title to sort by it; click again to reverse the order.
+  * The box at the top right of the table shows only one type: All types,
+    missense, LoF or synonymous.
+  * Click a row to highlight that residue in the structure (yellow sphere).
+    Double-click to zoom in on it as well. VMD > Clear highlight removes it.
+  * The Folder button opens the result's folder in your file manager.
+  * After you have opened several results, a list appears in the title bar:
+    choose one there to switch back to it.
+
+Amino acid codes
+
+    Ala  A  alanine          Leu  L  leucine
+    Arg  R  arginine         Lys  K  lysine
+    Asn  N  asparagine       Met  M  methionine
+    Asp  D  aspartate        Phe  F  phenylalanine
+    Cys  C  cysteine         Pro  P  proline
+    Gln  Q  glutamine        Ser  S  serine
+    Glu  E  glutamate        Thr  T  threonine
+    Gly  G  glycine          Trp  W  tryptophan
+    His  H  histidine        Tyr  Y  tyrosine
+    Ile  I  isoleucine       Val  V  valine
+    Ter  *  stop
+
+
+8. THE STRUCTURE PANES (VMD)
+============================
+
+The two top panes are VMD, a separate program that runs inside the chainvar
+window.
+
+The Structure pane (top left) is the 3D view. Colours:
+
+    blue     the chain you analysed
+    red      residues with a missense or LoF change (drawn red, with their
+             side chains shown as red sticks)
+    silver   all other chains: the partner (for example the drug) and any
+             other molecules in the structure
+    yellow   the residue you clicked in the table
+
+A residue with only synonymous changes stays blue: its protein does not
+change.
+
+Moving the view
+
+    Turn ............... drag with the left mouse button
+    Zoom ............... mouse wheel
+    Shift (move) ....... press t, then drag with the left mouse button;
+                         press r to go back to turning
+    Fit everything ..... the Reset view button in the title bar
+                         (or VMD > Reset view)
+
+Keys only reach VMD while the mouse pointer is over one of its panes. Move the
+pointer over the 3D view before pressing a key.
+
+The VMD controls pane (top right) is VMD's own main window, with all its
+menus. For example, Graphics > Representations changes how the molecule is
+drawn. Your changes stay until the next result is shown: every new result
+replaces the whole scene.
+
+If VMD crashes or stops responding, use VMD > Restart VMD; the current result
+is loaded again. VMD's messages are in VMD > Open VMD log.
+
+If VMD is not installed or not found, the pane says so. Install VMD, then use
+VMD > Choose VMD program... and pick the file called "vmd" (for example
+~/opt/vmd/bin/vmd).
+
+
+9. MENUS AND BUTTONS
+====================
+
+File
+    Open results folder... (Ctrl+O)    show a result saved earlier: choose
+                                       its folder, e.g. results/7KI0_R
+    Open recent                        the last results you looked at
+    Change project folder...           the folder the terminal starts in;
+                                       the terminal moves there at once
+    Show results folder in file manager
+    Quit (Ctrl+Q)                      also ends VMD and the terminal
+
+VMD
+    Reset view                         fit the whole structure in the view
+    Clear highlight                    remove the yellow sphere
+    Restart VMD
+    Choose VMD program...              tell chainvar where VMD is
+    Open VMD log                       VMD's messages, for troubleshooting
+
+Terminal
+    Restart shell                      end the shell and start a new one
+    Clear scrollback                   forget the old lines
+    Bigger font / Smaller font
+
+Window
+    Reset layout                       put the panes back to their sizes
+    Full screen (F11)
+
+Help
+    User guide (F1)                    this guide
+    Quick start                        the steps of part 1, in short
+    App logs folder                    the app's log files, for
+                                       troubleshooting
+    About chainvar                     version, Python, VMD and folders used
+
+Buttons in the title bars
+    Structure: Reset view    Terminal: Restart    Mutation table: Folder
+
+
+10. COMMANDS
+============
+
+Type these in the app's terminal (or in any terminal where chainvar's
+environment is active). Add --help to any command for a short summary, e.g.
+chainvar run --help.
+
+chainvar run: analyse one structure
+-----------------------------------
+
+    chainvar run --pdb ID [options]
+
+    --pdb ID           the PDB entry, e.g. 7KI0 (required)
+    --chain C          the chain to analyse, e.g. R. Several chains: R,A.
+                       Use the chain letters of the PDB file (the "auth"
+                       letters on the RCSB website).
+    --partners P       the chain(s) whose contact residues you want, e.g. P.
+                       Only residues of --chain within --cutoff of a partner
+                       are kept: the interface.
+                       Without --chain, chainvar finds every protein chain
+                       that touches the partner and analyses each of them.
+    --residues LIST    residues you are interested in, by residue number,
+                       e.g. "140-150,182,52A"
+    --pass-only        keep only variants that passed gnomAD's quality checks
+                       (recommended)
+    --cutoff N         how close counts as touching, in angstrom (default
+                       4.5)
+    --partner-ligands  also count small molecules filed under the partner's
+                       chain (waters never count)
+    --uniprot ACC      the UniProt entry of the chain, e.g. P43220. Normally
+                       read from the PDB file; needed only for fused proteins.
+    --dataset NAME     the gnomAD version: gnomad_r4 (default), gnomad_r3 or
+                       gnomad_r2_1
+    --out DIR          where to save the results (default: results)
+    --no-show          save the results but do not show them
+    --refresh          download everything again instead of using the saved
+                       copies
+    --cache-dir DIR    where downloads are kept (default ~/.cache/chainvar)
+    --contact EMAIL    optional: your e-mail, sent to the databases so they
+                       can contact you about heavy use
+    -v, --verbose      show more detail while it runs (-vv: even more)
+
+    Without --residues and --partners, the whole chain is analysed. With both,
+    residues that match either one are kept.
+
+    Examples
+      Interface of the receptor with the drug:
+        chainvar run --pdb 7KI0 --chain R --partners P --pass-only
+      Your own list of residues:
+        chainvar run --pdb 7KI0 --chain R --residues "30-40,63,149-152"
+      Interface with the G protein, stricter distance:
+        chainvar run --pdb 7KI0 --chain R --partners A,B,G --cutoff 4.0
+      Name only the drug; chainvar finds the chains it touches:
+        chainvar run --pdb 7KI0 --partners P --pass-only
+
+    The results go to results/<PDB>_<chain>, for example results/7KI0_R.
+    IMPORTANT: running the same PDB and chain again replaces that folder,
+    even with different options. To keep both, give the second run its own
+    folder:  --out results_G_protein
+
+chainvar show: look at earlier results again
+--------------------------------------------
+
+    chainvar show results/7KI0_R
+
+    Shows the table and the structure of a result folder. Several folders can
+    be given; the last one is shown and the others can be chosen from the
+    list in the table's title bar.
+
+chainvar batch: many analyses in one go
+---------------------------------------
+
+    chainvar batch jobs.tsv
+
+    jobs.tsv is a table with tab-separated columns and a header line:
+        pdb_id  chain  uniprot  residues  partners
+    pdb_id and chain are required, the others may be empty. Example:
+        pdb_id  chain  uniprot  residues  partners
+        7KI0    R      P43220             P
+        7KI0    R                         A,B
+    Batch runs save their results but show nothing. A list of what worked
+    and what failed is written to results/batch_report.tsv.
+
+chainvar app: the app itself
+----------------------------
+
+    chainvar app                      start the app
+    chainvar app --open DIR           start and show this result folder
+    chainvar app --no-vmd             start without VMD
+    chainvar app --workspace DIR      use this project folder this time
+    chainvar app --install            add the menu entry and Desktop icon
+                                      (--no-desktop-shortcut: menu only)
+    chainvar app --uninstall          remove them again
+    chainvar app --version
+
+When a command fails, it prints a line starting with "ERROR:" that says what
+went wrong and, where possible, what to type instead.
+
+
+11. RESULT FILES
+================
+
+Each analysis writes a folder results/<PDB>_<chain>. The files:
+
+    mutation_table.tsv       the easy-to-read table shown in the app
+    variants_on_selection.tsv
+                             the main detailed result: every missense
+                             variant on the selected residues, with its
+                             frequency in gnomAD and its quality status
+    variants_on_selection_all_types.tsv
+                             the same for missense, synonymous and LoF
+                             variants
+    gene_missense_variants.tsv
+                             all missense variants of the whole gene
+    residue_map.tsv          every residue of the chain: its numbers, whether
+                             it is visible in the structure, its UniProt
+                             position
+    summary.json             what was asked, what was found, the database
+                             versions, and WARNINGS (always worth a look)
+    alignment.txt            the structure's sequence lined up against the
+                             reference sequence
+    view_in_vmd.vmd          the 3D scene (to open it by hand, type
+                             vmd -e view_in_vmd.vmd  inside the folder)
+    <PDB>_model1.pdb         the structure the scene shows
+    highlight.pml            the same idea for PyMOL users:
+                             pymol highlight.pml
+    viewer.log               messages from windows opened outside the app
+
+The .tsv files open in any spreadsheet program (LibreOffice Calc, Excel):
+choose "tab" as the separator.
+
+When only partners are given (no --chain), there is also a folder
+results/<PDB>_partner_<chains> with the table for all touched chains together
+and a list of the chains (contacted_chains.tsv).
+
+
+12. WHERE THINGS ARE KEPT
+=========================
+
+    Your results ............. results/ in your project folder
+    Downloads (cache) ........ ~/.cache/chainvar
+    App settings ............. ~/.config/chainvar/app.json
+                               (project folder, VMD, font size, layout,
+                               recent results)
+    App and VMD logs ......... ~/.local/state/chainvar/
+    Menu entry ............... ~/.local/share/applications/chainvar.desktop
+    Desktop icon ............. ~/Desktop/chainvar.desktop
+
+"~" means your home folder. Folders starting with a dot are hidden; in the
+file manager, Ctrl+H shows them.
+
+
+13. TROUBLESHOOTING
+===================
+
+The structure pane stays empty or says VMD was not found.
+    VMD is not installed, or chainvar cannot find it. Install VMD, then use
+    VMD > Choose VMD program... and pick the "vmd" file.
+
+VMD opens in its own windows instead of inside chainvar.
+    The desktop session is not X11 (for example Wayland), or VMD took too
+    long to start. Everything still works in VMD's own windows. Try
+    VMD > Restart VMD; on Wayland, log in with an X11 ("Xorg") session to
+    get VMD inside the window.
+
+Keys do nothing in the 3D view.
+    Move the mouse pointer over the 3D view first.
+
+The result opened in separate windows, not in the app.
+    The command was typed in a different terminal. Type it in the app's
+    Terminal pane, or open the result with File > Open results folder.
+
+"chainvar: command not found" in the app's terminal.
+    The environment was not activated. Use Terminal > Restart shell. If it
+    happens again, check the Python environment shown in the status bar,
+    and install the launcher again from the right environment
+    (chainvar app --install).
+
+The run stops with "ERROR: ...".
+    Read the message: it usually says what to change. Common cases:
+      * a wrong chain letter: the message lists the chains of the entry;
+      * no internet or a database is down: try again later; analyses you
+        have run before still work offline;
+      * the partner is the analysed chain itself: choose another partner.
+
+My earlier results are gone.
+    A new run of the same PDB and chain replaces the folder results/<PDB>_
+    <chain>. Use --out to save a run somewhere else (section 10).
+
+The first run of a protein is slow.
+    That is normal: chainvar waits a few seconds between requests to gnomAD,
+    as gnomAD asks. Later runs of the same protein use the saved copies and
+    take seconds.
+
+The app does not start from the menu.
+    Type  chainvar app  in a normal terminal to see the error message. The
+    usual causes are a missing PyQt5 (install it: pip install PyQt5) or a
+    session without a graphical display. The log is in
+    ~/.local/state/chainvar/app.log.
+
+The icon in the menu still looks old after an update.
+    Run  chainvar app --install  again. If it still looks old, log out and
+    in again.
+
+Something else.
+    Help > App logs folder opens the logs. app.log is the app's log; vmd.log
+    holds VMD's messages.
+
+
+14. UNINSTALLING
+================
+
+    chainvar app --uninstall
+
+removes the menu entry, the Desktop icon and the icons. Your results, your
+downloads and the app settings stay. To remove those as well, delete the
+folders ~/.config/chainvar, ~/.local/state/chainvar and ~/.cache/chainvar.
+To remove chainvar itself:  pip uninstall chainvar
+
+
+15. WORDS USED IN THIS GUIDE
+============================
+
+    allele frequency  how common a variant is among the people in gnomAD
+    chain             one molecule in a structure, named by a letter (R, P..)
+    gnomAD            the Genome Aggregation Database: genetic variants found
+                      in a very large number of people
+    interface         the residues of one chain that touch a partner
+    LoF               loss of function: a change expected to break the
+                      protein (stop gained, frameshift); a prediction
+    missense          a change that swaps one amino acid for another
+    partner           the chain whose contact residues you want, e.g. a drug
+    PDB               the Protein Data Bank: the public archive of 3D
+                      structures of proteins and other molecules
+    quality checks    gnomAD's tests of whether a variant call is reliable;
+                      --pass-only keeps only variants that passed them
+    residue           one amino acid in a protein chain
+    synonymous        a DNA change that does not change the amino acid
+    UniProt           the reference database of protein sequences
+    variant           a difference in the DNA between people
+    VMD               Visual Molecular Dynamics, the 3D viewer chainvar uses
+
+------------------------------------------------------------------------------
+chainvar is free software (MIT license).

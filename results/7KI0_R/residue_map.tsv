@@ -1,0 +1,492 @@
+pdb_id	auth_chain	label_chain	seq_index	label_seq_id	resname	pdb_aa	auth_seq_id	ins_code	observed	auth_label	uniprot_pos	uniprot_aa	map_status	in_user_list	in_interface	selected	n_missense	max_af
+7KI0	R	F	0	1	MET	M	-8		False	-8			not_in_uniprot	False	False	False	0	
+7KI0	R	F	1	2	LYS	K	-7		False	-7			not_in_uniprot	False	False	False	0	
+7KI0	R	F	2	3	THR	T	-6		False	-6			not_in_uniprot	False	False	False	0	
+7KI0	R	F	3	4	ILE	I	-5		False	-5			not_in_uniprot	False	False	False	0	
+7KI0	R	F	4	5	ILE	I	-4		False	-4			not_in_uniprot	False	False	False	0	
+7KI0	R	F	5	6	ALA	A	-3		False	-3			not_in_uniprot	False	False	False	0	
+7KI0	R	F	6	7	LEU	L	-2		False	-2			not_in_uniprot	False	False	False	0	
+7KI0	R	F	7	8	SER	S	-1		False	-1			not_in_uniprot	False	False	False	0	
+7KI0	R	F	8	9	TYR	Y	0		False	0			not_in_uniprot	False	False	False	0	
+7KI0	R	F	9	10	ILE	I	1		False	1			not_in_uniprot	False	False	False	0	
+7KI0	R	F	10	11	PHE	F	2		False	2			not_in_uniprot	False	False	False	0	
+7KI0	R	F	11	12	CYS	C	3		False	3			not_in_uniprot	False	False	False	0	
+7KI0	R	F	12	13	LEU	L	4		False	4			not_in_uniprot	False	False	False	0	
+7KI0	R	F	13	14	VAL	V	5		False	5			not_in_uniprot	False	False	False	0	
+7KI0	R	F	14	15	PHE	F	6		False	6			unanchored_end	False	False	False	0	
+7KI0	R	F	15	16	ALA	A	7		False	7			unanchored_end	False	False	False	0	
+7KI0	R	F	16	17	ASP	D	8		False	8			unanchored_end	False	False	False	0	
+7KI0	R	F	17	18	TYR	Y	9		False	9			unanchored_end	False	False	False	0	
+7KI0	R	F	18	19	LYS	K	10		False	10			unanchored_end	False	False	False	0	
+7KI0	R	F	19	20	ASP	D	11		False	11			unanchored_end	False	False	False	0	
+7KI0	R	F	20	21	ASP	D	12		False	12			unanchored_end	False	False	False	0	
+7KI0	R	F	21	22	ASP	D	13		False	13			unanchored_end	False	False	False	0	
+7KI0	R	F	22	23	ASP	D	14		False	14			unanchored_end	False	False	False	0	
+7KI0	R	F	23	24	LEU	L	15		False	15			unanchored_end	False	False	False	0	
+7KI0	R	F	24	25	GLU	E	16		False	16			unanchored_end	False	False	False	0	
+7KI0	R	F	25	26	VAL	V	17		False	17			unanchored_end	False	False	False	0	
+7KI0	R	F	26	27	LEU	L	18		False	18			unanchored_end	False	False	False	0	
+7KI0	R	F	27	28	PHE	F	19		False	19			unanchored_end	False	False	False	0	
+7KI0	R	F	28	29	GLN	Q	20		False	20			unanchored_end	False	False	False	0	
+7KI0	R	F	29	30	GLY	G	21		False	21			unanchored_end	False	False	False	0	
+7KI0	R	F	30	31	PRO	P	22		False	22			unanchored_end	False	False	False	0	
+7KI0	R	F	31	32	ALA	A	23		False	23			unanchored_end	False	False	False	0	
+7KI0	R	F	32	33	ARG	R	24		False	24	24	R	match	False	False	False	2	8.91388377916258e-06
+7KI0	R	F	33	34	PRO	P	25		False	25	25	P	match	False	False	False	3	1.4419007712727226e-06
+7KI0	R	F	34	35	GLN	Q	26		False	26	26	Q	match	False	False	False	2	2.46456773125039e-06
+7KI0	R	F	35	36	GLY	G	27		False	27	27	G	match	False	False	False	2	1.9718680163007757e-05
+7KI0	R	F	36	37	ALA	A	28		False	28	28	A	match	False	False	False	0	
+7KI0	R	F	37	38	THR	T	29		True	29	29	T	match	False	False	False	2	6.95092231788236e-07
+7KI0	R	F	38	39	VAL	V	30		True	30	30	V	match	False	True	True	1	1.3828217584238045e-06
+7KI0	R	F	39	40	SER	S	31		True	31	31	S	match	False	True	True	1	1.3802793961553698e-05
+7KI0	R	F	40	41	LEU	L	32		True	32	32	L	match	False	True	True	1	6.572288602337106e-06
+7KI0	R	F	41	42	TRP	W	33		True	33	33	W	match	False	False	False	1	9.633871591501825e-06
+7KI0	R	F	42	43	GLU	E	34		True	34	34	E	match	False	False	False	1	6.571943060685322e-06
+7KI0	R	F	43	44	THR	T	35		True	35	35	T	match	False	True	True	1	1.3069552423841851e-05
+7KI0	R	F	44	45	VAL	V	36		True	36	36	V	match	False	True	True	0	
+7KI0	R	F	45	46	GLN	Q	37		True	37	37	Q	match	False	False	False	1	6.861204690319526e-07
+7KI0	R	F	46	47	LYS	K	38		True	38	38	K	match	False	False	False	0	
+7KI0	R	F	47	48	TRP	W	39		True	39	39	W	match	False	True	True	1	6.853727742519156e-07
+7KI0	R	F	48	49	ARG	R	40		True	40	40	R	match	False	False	False	1	1.1170674249485838e-05
+7KI0	R	F	49	50	GLU	E	41		True	41	41	E	match	False	False	False	1	1.3750127188676495e-06
+7KI0	R	F	50	51	TYR	Y	42		True	42	42	Y	match	False	False	False	0	
+7KI0	R	F	51	52	ARG	R	43		True	43	43	R	match	False	False	False	2	1.676570853747136e-05
+7KI0	R	F	52	53	ARG	R	44		True	44	44	R	match	False	False	False	3	0.0013367091499697022
+7KI0	R	F	53	54	GLN	Q	45		True	45	45	Q	match	False	False	False	2	6.858353062528977e-07
+7KI0	R	F	54	55	CYS	C	46		True	46	46	C	match	False	False	False	0	
+7KI0	R	F	55	56	GLN	Q	47		True	47	47	Q	match	False	False	False	0	
+7KI0	R	F	56	57	ARG	R	48		True	48	48	R	match	False	False	False	2	1.5552525232416936e-05
+7KI0	R	F	57	58	SER	S	49		True	49	49	S	match	False	False	False	2	6.57323902926406e-06
+7KI0	R	F	58	59	LEU	L	50		True	50	50	L	match	False	False	False	0	
+7KI0	R	F	59	60	THR	T	51		True	51	51	T	match	False	False	False	0	
+7KI0	R	F	60	61	GLU	E	52		True	52	52	E	match	False	False	False	1	1.3817021188401992e-06
+7KI0	R	F	61	62	ASP	D	53		True	53	53	D	match	False	False	False	5	5.017989492330003e-06
+7KI0	R	F	62	63	PRO	P	54		True	54	54	P	match	False	False	False	2	3.082933719727693e-05
+7KI0	R	F	63	64	PRO	P	55		True	55	55	P	match	False	False	False	1	1.3990240408291176e-06
+7KI0	R	F	64	65	PRO	P	56		True	56	56	P	match	False	False	False	1	4.218697266284171e-06
+7KI0	R	F	65	66	ALA	A	57		True	57	57	A	match	False	False	False	1	2.1212476896077248e-06
+7KI0	R	F	66	67	THR	T	58		True	58	58	T	match	False	False	False	2	6.574276172193441e-06
+7KI0	R	F	67	68	ASP	D	59		True	59	59	D	match	False	False	False	1	1.3770387058039427e-06
+7KI0	R	F	68	69	LEU	L	60		True	60	60	L	match	False	False	False	1	6.8685281293701e-07
+7KI0	R	F	69	70	PHE	F	61		True	61	61	F	match	False	False	False	1	6.860696305789467e-07
+7KI0	R	F	70	71	CYS	C	62		True	62	62	C	match	False	False	False	0	
+7KI0	R	F	71	72	ASN	N	63		True	63	63	N	match	False	False	False	0	
+7KI0	R	F	72	73	ARG	R	64		True	64	64	R	match	False	False	False	3	3.7844712597326055e-05
+7KI0	R	F	73	74	THR	T	65		True	65	65	T	match	False	False	False	1	6.847917342898504e-07
+7KI0	R	F	74	75	PHE	F	66		True	66	66	F	match	False	False	False	0	
+7KI0	R	F	75	76	ASP	D	67		True	67	67	D	match	False	False	False	2	1.5742900636286974e-05
+7KI0	R	F	76	77	GLU	E	68		True	68	68	E	match	False	True	True	3	6.843811893723814e-07
+7KI0	R	F	77	78	TYR	Y	69		True	69	69	Y	match	False	True	True	2	6.572547782422378e-06
+7KI0	R	F	78	79	ALA	A	70		True	70	70	A	match	False	False	False	3	9.917572574936559e-06
+7KI0	R	F	79	80	CYS	C	71		True	71	71	C	match	False	False	False	0	
+7KI0	R	F	80	81	TRP	W	72		True	72	72	W	match	False	False	False	0	
+7KI0	R	F	81	82	PRO	P	73		True	73	73	P	match	False	False	False	0	
+7KI0	R	F	82	83	ASP	D	74		True	74	74	D	match	False	False	False	1	1.368393396680825e-06
+7KI0	R	F	83	84	GLY	G	75		True	75	75	G	match	False	False	False	2	2.052708069332268e-06
+7KI0	R	F	84	85	GLU	E	76		True	76	76	E	match	False	False	False	1	6.842332140486764e-07
+7KI0	R	F	85	86	PRO	P	77		True	77	77	P	match	False	False	False	2	2.0529665366454525e-06
+7KI0	R	F	86	87	GLY	G	78		True	78	78	G	match	False	False	False	0	
+7KI0	R	F	87	88	SER	S	79		True	79	79	S	match	False	False	False	1	4.790891283726164e-06
+7KI0	R	F	88	89	PHE	F	80		True	80	80	F	match	False	False	False	2	6.844673817069247e-07
+7KI0	R	F	89	90	VAL	V	81		True	81	81	V	match	False	False	False	1	6.846520187649425e-07
+7KI0	R	F	90	91	ASN	N	82		True	82	82	N	match	False	False	False	0	
+7KI0	R	F	91	92	VAL	V	83		True	83	83	V	match	False	False	False	2	3.423949292680555e-06
+7KI0	R	F	92	93	SER	S	84		True	84	84	S	match	False	False	False	2	1.1789028509593788e-05
+7KI0	R	F	93	94	CYS	C	85		True	85	85	C	match	False	False	False	1	6.575313642460746e-06
+7KI0	R	F	94	95	PRO	P	86		True	86	86	P	match	False	False	False	0	
+7KI0	R	F	95	96	TRP	W	87		True	87	87	W	match	False	False	False	3	2.176519459327692e-05
+7KI0	R	F	96	97	TYR	Y	88		True	88	88	Y	match	False	True	True	1	2.064861427149624e-06
+7KI0	R	F	97	98	LEU	L	89		True	89	89	L	match	False	True	True	1	1.3791144154692505e-06
+7KI0	R	F	98	99	PRO	P	90		True	90	90	P	match	False	True	True	1	6.902054327450022e-07
+7KI0	R	F	99	100	TRP	W	91		True	91	91	W	match	False	True	True	0	
+7KI0	R	F	100	101	ALA	A	92		True	92	92	A	match	False	False	False	0	
+7KI0	R	F	101	102	SER	S	93		True	93	93	S	match	False	False	False	1	6.972528238739367e-07
+7KI0	R	F	102	103	SER	S	94		True	94	94	S	match	False	False	False	0	
+7KI0	R	F	103	104	VAL	V	95		True	95	95	V	match	False	False	False	0	
+7KI0	R	F	104	105	PRO	P	96		True	96	96	P	match	False	False	False	2	0.0001167295210241412
+7KI0	R	F	105	106	GLN	Q	97		True	97	97	Q	match	False	False	False	1	7.092912903285295e-06
+7KI0	R	F	106	107	GLY	G	98		True	98	98	G	match	False	False	False	2	7.085464877350603e-07
+7KI0	R	F	107	108	HIS	H	99		True	99	99	H	match	False	False	False	1	4.24758312520176e-06
+7KI0	R	F	108	109	VAL	V	100		True	100	100	V	match	False	False	False	1	1.2728206129055525e-05
+7KI0	R	F	109	110	TYR	Y	101		True	101	101	Y	match	False	False	False	2	7.060960092865747e-07
+7KI0	R	F	110	111	ARG	R	102		True	102	102	R	match	False	False	False	2	1.5290247115877136e-05
+7KI0	R	F	111	112	PHE	F	103		True	103	103	F	match	False	False	False	1	7.042531254753709e-07
+7KI0	R	F	112	113	CYS	C	104		True	104	104	C	match	False	False	False	0	
+7KI0	R	F	113	114	THR	T	105		True	105	105	T	match	False	False	False	0	
+7KI0	R	F	114	115	ALA	A	106		True	106	106	A	match	False	False	False	0	
+7KI0	R	F	115	116	GLU	E	107		True	107	107	E	match	False	False	False	1	7.005106722800922e-07
+7KI0	R	F	116	117	GLY	G	108		True	108	108	G	match	False	False	False	2	6.569525286102826e-06
+7KI0	R	F	117	118	LEU	L	109		True	109	109	L	match	False	False	False	1	2.5285888577731983e-06
+7KI0	R	F	118	119	TRP	W	110		True	110	110	W	match	False	False	False	1	6.98066634648677e-07
+7KI0	R	F	119	120	LEU	L	111		True	111	111	L	match	False	False	False	0	
+7KI0	R	F	120	121	GLN	Q	112		True	112	112	Q	match	False	False	False	1	6.962130189049683e-07
+7KI0	R	F	121	122	LYS	K	113		True	113	113	K	match	False	False	False	0	
+7KI0	R	F	122	123	ASP	D	114		True	114	114	D	match	False	False	False	1	6.949569752136645e-07
+7KI0	R	F	123	124	ASN	N	115		True	115	115	N	match	False	False	False	0	
+7KI0	R	F	124	125	SER	S	116		True	116	116	S	match	False	False	False	1	6.931688212664195e-07
+7KI0	R	F	125	126	SER	S	117		True	117	117	S	match	False	False	False	0	
+7KI0	R	F	126	127	LEU	L	118		True	118	118	L	match	False	False	False	2	4.255548170927847e-05
+7KI0	R	F	127	128	PRO	P	119		True	119	119	P	match	False	False	False	0	
+7KI0	R	F	128	129	TRP	W	120		True	120	120	W	match	False	False	False	2	2.7612981967342128e-06
+7KI0	R	F	129	130	ARG	R	121		True	121	121	R	match	False	True	True	1	6.89516318093184e-07
+7KI0	R	F	130	131	ASP	D	122		True	122	122	D	match	False	False	False	1	4.825030604479834e-06
+7KI0	R	F	131	132	LEU	L	123		True	123	123	L	match	False	True	True	0	
+7KI0	R	F	132	133	SER	S	124		True	124	124	S	match	False	False	False	2	7.483050889734751e-06
+7KI0	R	F	133	134	GLU	E	125		True	125	125	E	match	False	False	False	0	
+7KI0	R	F	134	135	CYS	C	126		True	126	126	C	match	False	False	False	1	6.885658138090497e-07
+7KI0	R	F	135	136	GLU	E	127		True	127	127	E	match	False	False	False	3	1.1215260729889168e-05
+7KI0	R	F	136	137	GLU	E	128		True	128	128	E	match	False	False	False	2	6.896294896603851e-07
+7KI0	R	F	137	138	SER	S	129		True	129	129	S	match	False	False	False	1	6.592479299614999e-06
+7KI0	R	F	138	139	LYS	K	130		False	130	130	K	match	False	False	False	1	4.853911142915786e-06
+7KI0	R	F	139	140	ARG	R	131		False	131	131	R	match	False	False	False	1	0.015515780089526188
+7KI0	R	F	140	141	GLY	G	132		False	132	132	G	match	False	False	False	5	0.00032746078625718594
+7KI0	R	F	141	142	GLU	E	133		False	133	133	E	match	False	False	False	2	6.954277019452504e-07
+7KI0	R	F	142	143	ARG	R	134		False	134	134	R	match	False	False	False	2	4.9710825029258375e-06
+7KI0	R	F	143	144	SER	S	135		False	135	135	S	match	False	False	False	0	
+7KI0	R	F	144	145	SER	S	136		False	136	136	S	match	False	False	False	2	6.989067700303186e-07
+7KI0	R	F	145	146	PRO	P	137		True	137	137	P	match	False	False	False	2	4.832221504013254e-05
+7KI0	R	F	146	147	GLU	E	138		True	138	138	E	match	False	True	True	2	6.586834235729624e-06
+7KI0	R	F	147	148	GLU	E	139		True	139	139	E	match	False	False	False	3	6.904160585251885e-07
+7KI0	R	F	148	149	GLN	Q	140		True	140	140	Q	match	False	False	False	0	
+7KI0	R	F	149	150	LEU	L	141		True	141	141	L	match	False	True	True	1	8.106486810745959e-06
+7KI0	R	F	150	151	LEU	L	142		True	142	142	L	match	False	False	False	0	
+7KI0	R	F	151	152	PHE	F	143		True	143	143	F	match	False	False	False	0	
+7KI0	R	F	152	153	LEU	L	144		True	144	144	L	match	False	True	True	3	4.111971731565003e-06
+7KI0	R	F	153	154	TYR	Y	145		True	145	145	Y	match	False	True	True	0	
+7KI0	R	F	154	155	ILE	I	146		True	146	146	I	match	False	False	False	2	1.8618599235892687e-06
+7KI0	R	F	155	156	ILE	I	147		True	147	147	I	match	False	False	False	2	2.852911333996532e-05
+7KI0	R	F	156	157	TYR	Y	148		True	148	148	Y	match	False	True	True	1	6.845395376346147e-07
+7KI0	R	F	157	158	THR	T	149		True	149	149	T	match	False	False	False	2	7.440605367652713e-06
+7KI0	R	F	158	159	VAL	V	150		True	150	150	V	match	False	False	False	0	
+7KI0	R	F	159	160	GLY	G	151		True	151	151	G	match	False	False	False	0	
+7KI0	R	F	160	161	TYR	Y	152		True	152	152	Y	match	False	True	True	0	
+7KI0	R	F	161	162	ALA	A	153		True	153	153	A	match	False	False	False	2	3.0996026309427133e-06
+7KI0	R	F	162	163	LEU	L	154		True	154	154	L	match	False	False	False	3	2.4794238810669953e-06
+7KI0	R	F	163	164	SER	S	155		True	155	155	S	match	False	False	False	0	
+7KI0	R	F	164	165	PHE	F	156		True	156	156	F	match	False	False	False	1	6.844748777185631e-07
+7KI0	R	F	165	166	SER	S	157		True	157	157	S	match	False	False	False	0	
+7KI0	R	F	166	167	ALA	A	158		True	158	158	A	match	False	False	False	2	6.848311274922717e-07
+7KI0	R	F	167	168	LEU	L	159		True	159	159	L	match	False	False	False	1	6.569438969911969e-06
+7KI0	R	F	168	169	VAL	V	160		True	160	160	V	match	False	False	False	2	1.9228455136292532e-05
+7KI0	R	F	169	170	ILE	I	161		True	161	161	I	match	False	False	False	2	8.065817067268914e-06
+7KI0	R	F	170	171	ALA	A	162		True	162	162	A	match	False	False	False	1	3.4285463512038313e-06
+7KI0	R	F	171	172	SER	S	163		True	163	163	S	match	False	False	False	1	3.435236179357803e-06
+7KI0	R	F	172	173	ALA	A	164		True	164	164	A	match	False	False	False	1	2.3652345379016385e-05
+7KI0	R	F	173	174	ILE	I	165		True	165	165	I	match	False	False	False	1	6.870982193162548e-07
+7KI0	R	F	174	175	LEU	L	166		True	166	166	L	match	False	False	False	1	6.895553057833004e-07
+7KI0	R	F	175	176	LEU	L	167		True	167	167	L	match	False	False	False	1	1.2473447149380755e-06
+7KI0	R	F	176	177	GLY	G	168		True	168	168	G	match	False	False	False	2	0.2923493462711548
+7KI0	R	F	177	178	PHE	F	169		True	169	169	F	match	False	False	False	0	
+7KI0	R	F	178	179	ARG	R	170		True	170	170	R	match	False	False	False	1	1.3688972847922357e-06
+7KI0	R	F	179	180	HIS	H	171		True	171	171	H	match	False	False	False	2	2.169528171013368e-05
+7KI0	R	F	180	181	LEU	L	172		True	172	172	L	match	False	False	False	0	
+7KI0	R	F	181	182	HIS	H	173		True	173	173	H	match	False	False	False	2	1.6730531857411252e-05
+7KI0	R	F	182	183	CYS	C	174		True	174	174	C	match	False	False	False	0	
+7KI0	R	F	183	184	THR	T	175		True	175	175	T	match	False	False	False	3	8.209978407756788e-06
+7KI0	R	F	184	185	ARG	R	176		True	176	176	R	match	False	False	False	3	2.540710233856885e-05
+7KI0	R	F	185	186	ASN	N	177		True	177	177	N	match	False	False	False	1	2.052289602690415e-06
+7KI0	R	F	186	187	TYR	Y	178		True	178	178	Y	match	False	False	False	1	6.840806230059049e-07
+7KI0	R	F	187	188	ILE	I	179		True	179	179	I	match	False	False	False	0	
+7KI0	R	F	188	189	HIS	H	180		True	180	180	H	match	False	False	False	1	6.840937263132548e-07
+7KI0	R	F	189	190	LEU	L	181		True	181	181	L	match	False	False	False	1	1.2391143801702047e-06
+7KI0	R	F	190	191	ASN	N	182		True	182	182	N	match	False	False	False	1	6.84070327902271e-07
+7KI0	R	F	191	192	LEU	L	183		True	183	183	L	match	False	False	False	0	
+7KI0	R	F	192	193	PHE	F	184		True	184	184	F	match	False	False	False	0	
+7KI0	R	F	193	194	ALA	A	185		True	185	185	A	match	False	False	False	2	6.840899824599329e-07
+7KI0	R	F	194	195	SER	S	186		True	186	186	S	match	False	False	False	2	3.7174076286161084e-06
+7KI0	R	F	195	196	PHE	F	187		True	187	187	F	match	False	False	False	0	
+7KI0	R	F	196	197	ILE	I	188		True	188	188	I	match	False	False	False	1	6.840862386475889e-07
+7KI0	R	F	197	198	LEU	L	189		True	189	189	L	match	False	False	False	0	
+7KI0	R	F	198	199	ARG	R	190		True	190	190	R	match	False	True	True	1	1.7348697670441662e-05
+7KI0	R	F	199	200	ALA	A	191		True	191	191	A	match	False	False	False	0	
+7KI0	R	F	200	201	LEU	L	192		True	192	192	L	match	False	False	False	0	
+7KI0	R	F	201	202	SER	S	193		True	193	193	S	match	False	False	False	2	2.0522474846286665e-06
+7KI0	R	F	202	203	VAL	V	194		True	194	194	V	match	False	True	True	2	0.00016419404886414894
+7KI0	R	F	203	204	PHE	F	195		True	195	195	F	match	False	False	False	0	
+7KI0	R	F	204	205	ILE	I	196		True	196	196	I	match	False	False	False	2	4.3369110784534825e-06
+7KI0	R	F	205	206	LYS	K	197		True	197	197	K	match	False	True	True	1	6.84079687074588e-07
+7KI0	R	F	206	207	ASP	D	198		True	198	198	D	match	False	False	False	2	1.3681312968242936e-06
+7KI0	R	F	207	208	ALA	A	199		True	199	199	A	match	False	False	False	2	1.026248705216217e-05
+7KI0	R	F	208	209	ALA	A	200		True	200	200	A	match	False	False	False	0	
+7KI0	R	F	209	210	LEU	L	201		True	201	201	L	match	False	True	True	0	
+7KI0	R	F	210	211	LYS	K	202		True	202	202	K	match	False	False	False	0	
+7KI0	R	F	211	212	TRP	W	203		True	203	203	W	match	False	False	False	1	6.840853027009056e-07
+7KI0	R	F	212	213	MET	M	204		True	204	204	M	match	False	False	False	2	6.840750074564176e-07
+7KI0	R	F	213	214	TYR	Y	205		True	205	205	Y	match	False	True	True	0	
+7KI0	R	F	214	215	SER	S	206		True	206	206	S	match	False	False	False	1	6.568748522031582e-06
+7KI0	R	F	215	216	THR	T	207		True	207	207	T	match	False	False	False	1	6.840853027009056e-07
+7KI0	R	F	216	217	ALA	A	208		True	208	208	A	match	False	False	False	0	
+7KI0	R	F	217	218	ALA	A	209		True	209	209	A	match	False	False	False	3	9.727722894970334e-05
+7KI0	R	F	218	219	GLN	Q	210		True	210	210	Q	match	False	True	True	0	
+7KI0	R	F	219	220	GLN	Q	211		True	211	211	Q	match	False	False	False	1	3.0979049488411975e-06
+7KI0	R	F	220	221	HIS	H	212		True	212	212	H	match	False	False	False	1	6.841058941195625e-07
+7KI0	R	F	221	222	GLN	Q	213		True	213	213	Q	match	False	False	False	0	
+7KI0	R	F	222	223	TRP	W	214		True	214	214	W	match	False	True	True	0	
+7KI0	R	F	223	224	ASP	D	215		True	215	215	D	match	False	False	False	0	
+7KI0	R	F	224	225	GLY	G	216		True	216	216	G	match	False	False	False	2	4.104758920667324e-06
+7KI0	R	F	225	226	LEU	L	217		True	217	217	L	match	False	False	False	2	1.3682922891256338e-06
+7KI0	R	F	226	227	LEU	L	218		True	218	218	L	match	False	False	False	0	
+7KI0	R	F	227	228	SER	S	219		True	219	219	S	match	False	False	False	1	1.8590263163765346e-06
+7KI0	R	F	228	229	TYR	Y	220		True	220	220	Y	match	False	False	False	1	6.572374993427625e-06
+7KI0	R	F	229	230	GLN	Q	221		True	221	221	Q	match	False	False	False	0	
+7KI0	R	F	230	231	ASP	D	222		True	222	222	D	match	False	False	False	3	6.842687972059936e-07
+7KI0	R	F	231	232	SER	S	223		True	223	223	S	match	False	False	False	0	
+7KI0	R	F	232	233	LEU	L	224		True	224	224	L	match	False	False	False	1	6.841826548750067e-07
+7KI0	R	F	233	234	SER	S	225		True	225	225	S	match	False	False	False	1	2.0524637090208516e-06
+7KI0	R	F	234	235	CYS	C	226		True	226	226	C	match	False	False	False	1	6.841461445628169e-07
+7KI0	R	F	235	236	ARG	R	227		True	227	227	R	match	False	False	False	3	9.914069800008427e-06
+7KI0	R	F	236	237	LEU	L	228		True	228	228	L	match	False	False	False	0	
+7KI0	R	F	237	238	VAL	V	229		True	229	229	V	match	False	False	False	1	6.841218065194071e-07
+7KI0	R	F	238	239	PHE	F	230		True	230	230	F	match	False	True	True	1	8.893400959666374e-06
+7KI0	R	F	239	240	LEU	L	231		True	231	231	L	match	False	False	False	1	6.841021501330579e-07
+7KI0	R	F	240	241	LEU	L	232		True	232	232	L	match	False	False	False	3	6.573757559821194e-06
+7KI0	R	F	241	242	MET	M	233		True	233	233	M	match	False	True	True	2	2.0522952185625998e-06
+7KI0	R	F	242	243	GLN	Q	234		True	234	234	Q	match	False	True	True	1	6.840984061875333e-07
+7KI0	R	F	243	244	TYR	Y	235		True	235	235	Y	match	False	False	False	0	
+7KI0	R	F	244	245	CYS	C	236		True	236	236	C	match	False	False	False	1	2.7364909702639207e-06
+7KI0	R	F	245	246	VAL	V	237		True	237	237	V	match	False	True	True	0	
+7KI0	R	F	246	247	ALA	A	238		True	238	238	A	match	False	False	False	1	6.817012784997614e-06
+7KI0	R	F	247	248	ALA	A	239		True	239	239	A	match	False	False	False	1	7.435939382222156e-05
+7KI0	R	F	248	249	ASN	N	240		True	240	240	N	match	False	False	False	1	6.841686119860868e-07
+7KI0	R	F	249	250	TYR	Y	241		True	241	241	Y	match	False	True	True	0	
+7KI0	R	F	250	251	TYR	Y	242		True	242	242	Y	match	False	False	False	0	
+7KI0	R	F	251	252	TRP	W	243		True	243	243	W	match	False	False	False	1	6.576091960069969e-06
+7KI0	R	F	252	253	LEU	L	244		True	244	244	L	match	False	False	False	1	2.7369291107991014e-06
+7KI0	R	F	253	254	LEU	L	245		True	245	245	L	match	False	False	False	1	6.842069972481195e-07
+7KI0	R	F	254	255	VAL	V	246		True	246	246	V	match	False	False	False	0	
+7KI0	R	F	255	256	GLU	E	247		True	247	247	E	match	False	False	False	1	1.3684739189398158e-06
+7KI0	R	F	256	257	GLY	G	248		True	248	248	G	match	False	False	False	2	6.574362615544423e-06
+7KI0	R	F	257	258	VAL	V	249		True	249	249	V	match	False	False	False	3	3.9048554087825775e-05
+7KI0	R	F	258	259	TYR	Y	250		True	250	250	Y	match	False	False	False	1	2.052679978980557e-06
+7KI0	R	F	259	260	LEU	L	251		True	251	251	L	match	False	False	False	1	6.847307775528817e-07
+7KI0	R	F	260	261	TYR	Y	252		True	252	252	Y	match	False	False	False	1	6.842041884243599e-07
+7KI0	R	F	261	262	THR	T	253		True	253	253	T	match	False	False	False	1	6.841620588352004e-07
+7KI0	R	F	262	263	LEU	L	254		True	254	254	L	match	False	False	False	1	6.841639311512153e-07
+7KI0	R	F	263	264	LEU	L	255		True	255	255	L	match	False	False	False	0	
+7KI0	R	F	264	265	ALA	A	256		True	256	256	A	match	False	False	False	1	6.841386557496381e-07
+7KI0	R	F	265	266	PHE	F	257		True	257	257	F	match	False	False	False	2	6.572288602337106e-06
+7KI0	R	F	266	267	SER	S	258		True	258	258	S	match	False	False	False	1	4.104843167625376e-06
+7KI0	R	F	267	268	VAL	V	259		True	259	259	V	match	False	False	False	2	1.4870459707869819e-05
+7KI0	R	F	268	269	PHE	F	260		True	260	260	L	mismatch	False	False	False	3	0.563466549963675
+7KI0	R	F	269	270	SER	S	261		True	261	261	S	match	False	False	False	1	6.566591807520061e-06
+7KI0	R	F	270	271	GLU	E	262		True	262	262	E	match	False	False	False	0	
+7KI0	R	F	271	272	GLN	Q	263		True	263	263	Q	match	False	False	False	0	
+7KI0	R	F	272	273	TRP	W	264		True	264	264	W	match	False	False	False	2	6.567971941623865e-06
+7KI0	R	F	273	274	ILE	I	265		True	265	265	I	match	False	False	False	0	
+7KI0	R	F	274	275	PHE	F	266		True	266	266	F	match	False	False	False	1	6.841255507210683e-07
+7KI0	R	F	275	276	ARG	R	267		True	267	267	R	match	False	False	False	0	
+7KI0	R	F	276	277	LEU	L	268		True	268	268	L	match	False	False	False	2	0.00030606694068125296
+7KI0	R	F	277	278	TYR	Y	269		True	269	269	Y	match	False	False	False	2	4.104747688000865e-06
+7KI0	R	F	278	279	VAL	V	270		True	270	270	V	match	False	False	False	1	2.850358649475286e-05
+7KI0	R	F	279	280	SER	S	271		True	271	271	S	match	False	False	False	0	
+7KI0	R	F	280	281	ILE	I	272		True	272	272	I	match	False	False	False	3	8.894313660023754e-06
+7KI0	R	F	281	282	GLY	G	273		True	273	273	G	match	False	False	False	3	6.841892084204535e-07
+7KI0	R	F	282	283	TRP	W	274		True	274	274	W	match	False	False	False	0	
+7KI0	R	F	283	284	GLY	G	275		True	275	275	G	match	False	False	False	0	
+7KI0	R	F	284	285	VAL	V	276		True	276	276	V	match	False	False	False	0	
+7KI0	R	F	285	286	PRO	P	277		True	277	277	P	match	False	False	False	2	1.3710631635088796e-06
+7KI0	R	F	286	287	LEU	L	278		True	278	278	L	match	False	False	False	1	1.2409134115439693e-06
+7KI0	R	F	287	288	LEU	L	279		True	279	279	L	match	False	False	False	0	
+7KI0	R	F	288	289	PHE	F	280		True	280	280	F	match	False	False	False	1	6.85107006863402e-07
+7KI0	R	F	289	290	VAL	V	281		True	281	281	V	match	False	False	False	3	2.0540207456095308e-06
+7KI0	R	F	290	291	VAL	V	282		True	282	282	V	match	False	False	False	0	
+7KI0	R	F	291	292	PRO	P	283		True	283	283	P	match	False	False	False	0	
+7KI0	R	F	292	293	TRP	W	284		True	284	284	W	match	False	False	False	2	6.845751526602591e-07
+7KI0	R	F	293	294	GLY	G	285		True	285	285	G	match	False	False	False	2	2.0534611772629826e-06
+7KI0	R	F	294	295	ILE	I	286		True	286	286	I	match	False	False	False	2	2.3564079413428053e-05
+7KI0	R	F	295	296	VAL	V	287		True	287	287	V	match	False	False	False	2	1.369304037529885e-06
+7KI0	R	F	296	297	LYS	K	288		True	288	288	K	match	False	False	False	2	6.847138991443815e-07
+7KI0	R	F	297	298	TYR	Y	289		True	289	289	Y	match	False	False	False	1	6.848902257946097e-07
+7KI0	R	F	298	299	LEU	L	290		True	290	290	L	match	False	False	False	1	6.850816617340786e-07
+7KI0	R	F	299	300	TYR	Y	291		True	291	291	Y	match	False	False	False	3	7.137696721128328e-05
+7KI0	R	F	300	301	GLU	E	292		True	292	292	E	match	False	False	False	1	2.742968742499695e-06
+7KI0	R	F	301	302	ASP	D	293		True	293	293	D	match	False	False	False	3	1.1181707720099493e-05
+7KI0	R	F	302	303	GLU	E	294		True	294	294	E	match	False	False	False	1	4.290660537862281e-05
+7KI0	R	F	303	304	GLY	G	295		True	295	295	G	match	False	False	False	3	2.061512793061223e-06
+7KI0	R	F	304	305	CYS	C	296		True	296	296	C	match	False	False	False	1	6.841938896012108e-07
+7KI0	R	F	305	306	TRP	W	297		True	297	297	W	match	False	False	False	0	
+7KI0	R	F	306	307	THR	T	298		True	298	298	T	match	False	True	True	1	4.33743778874943e-06
+7KI0	R	F	307	308	ARG	R	299		True	299	299	R	match	False	True	True	0	
+7KI0	R	F	308	309	ASN	N	300		True	300	300	N	match	False	True	True	0	
+7KI0	R	F	309	310	SER	S	301		True	301	301	S	match	False	False	False	0	
+7KI0	R	F	310	311	ASN	N	302		True	302	302	N	match	False	False	False	1	1.858749879181258e-06
+7KI0	R	F	311	312	MET	M	303		True	303	303	M	match	False	False	False	0	
+7KI0	R	F	312	313	ASN	N	304		True	304	304	N	match	False	False	False	1	6.840824948762221e-07
+7KI0	R	F	313	314	TYR	Y	305		True	305	305	Y	match	False	False	False	0	
+7KI0	R	F	314	315	TRP	W	306		True	306	306	W	match	False	True	True	2	6.840806230059049e-07
+7KI0	R	F	315	316	LEU	L	307		True	307	307	L	match	False	False	False	1	6.840881105486387e-07
+7KI0	R	F	316	317	ILE	I	308		True	308	308	I	match	False	False	False	1	3.421269071864441e-06
+7KI0	R	F	317	318	ILE	I	309		True	309	309	I	match	False	True	True	0	
+7KI0	R	F	318	319	ARG	R	310		True	310	310	R	match	False	True	True	3	1.3681799649198657e-05
+7KI0	R	F	319	320	LEU	L	311		True	311	311	L	match	False	False	False	0	
+7KI0	R	F	320	321	PRO	P	312		True	312	312	P	match	False	False	False	0	
+7KI0	R	F	321	322	ILE	I	313		True	313	313	I	match	False	True	True	1	6.840824948762221e-07
+7KI0	R	F	322	323	LEU	L	314		True	314	314	L	match	False	False	False	0	
+7KI0	R	F	323	324	PHE	F	315		True	315	315	F	match	False	False	False	1	1.3682473572302295e-06
+7KI0	R	F	324	325	ALA	A	316		True	316	316	A	match	False	False	False	2	0.013407677923275293
+7KI0	R	F	325	326	ILE	I	317		True	317	317	I	match	False	False	False	3	5.3907620926566664e-05
+7KI0	R	F	326	327	GLY	G	318		True	318	318	G	match	False	False	False	0	
+7KI0	R	F	327	328	VAL	V	319		True	319	319	V	match	False	False	False	0	
+7KI0	R	F	328	329	ASN	N	320		True	320	320	N	match	False	False	False	1	6.572029442691903e-06
+7KI0	R	F	329	330	PHE	F	321		True	321	321	F	match	False	False	False	0	
+7KI0	R	F	330	331	LEU	L	322		True	322	322	L	match	False	False	False	0	
+7KI0	R	F	331	332	ILE	I	323		True	323	323	I	match	False	False	False	2	6.840881105486387e-07
+7KI0	R	F	332	333	PHE	F	324		True	324	324	F	match	False	False	False	1	6.840937263132548e-07
+7KI0	R	F	333	334	VAL	V	325		True	325	325	V	match	False	False	False	1	1.3681706054018111e-06
+7KI0	R	F	334	335	ARG	R	326		True	326	326	R	match	False	False	False	3	2.9121786070120302e-05
+7KI0	R	F	335	336	VAL	V	327		True	327	327	V	match	False	False	False	1	6.840890465030052e-07
+7KI0	R	F	336	337	ILE	I	328		True	328	328	I	match	False	False	False	1	6.840731356270762e-07
+7KI0	R	F	337	338	CYS	C	329		True	329	329	C	match	False	False	False	0	
+7KI0	R	F	338	339	ILE	I	330		True	330	330	I	match	False	False	False	2	4.1044893536386985e-06
+7KI0	R	F	339	340	VAL	V	331		True	331	331	V	match	False	False	False	1	1.4251016159413107e-05
+7KI0	R	F	340	341	VAL	V	332		True	332	332	V	match	False	False	False	2	4.956703197569232e-06
+7KI0	R	F	341	342	SER	S	333		True	333	333	S	match	False	False	False	2	5.266608093723319e-05
+7KI0	R	F	342	343	LYS	K	334		True	334	334	K	match	False	False	False	0	
+7KI0	R	F	343	344	LEU	L	335		True	335	335	L	match	False	False	False	0	
+7KI0	R	F	344	345	LYS	K	336		True	336	336	K	match	False	False	False	0	
+7KI0	R	F	345	346	ALA	A	337		True	337	337	A	match	False	False	False	2	6.841985708460252e-07
+7KI0	R	F	346	347	ASN	N	338		True	338	338	N	match	False	False	False	3	2.052539538753315e-06
+7KI0	R	F	347	348	LEU	L	339		True	339	339	L	match	False	False	False	2	6.842500687671319e-07
+7KI0	R	F	348	349	MET	M	340		False	340	340	M	match	False	False	False	0	
+7KI0	R	F	349	350	CYS	C	341		False	341	341	C	match	False	False	False	2	7.314091899705205e-05
+7KI0	R	F	350	351	LYS	K	342		False	342	342	K	match	False	False	False	1	1.3691596782474755e-06
+7KI0	R	F	351	352	THR	T	343		False	343	343	T	match	False	False	False	3	8.901951170743532e-06
+7KI0	R	F	352	353	ASP	D	344		True	344	344	D	match	False	False	False	2	0.00013657623250737822
+7KI0	R	F	353	354	ILE	I	345		True	345	345	I	match	False	False	False	2	6.85580460408414e-07
+7KI0	R	F	354	355	LYS	K	346		True	346	346	K	match	False	False	False	2	6.888001102080176e-07
+7KI0	R	F	355	356	CYS	C	347		True	347	347	C	match	False	False	False	1	6.867169709738471e-07
+7KI0	R	F	356	357	ARG	R	348		True	348	348	R	match	False	False	False	1	2.0701704992423174e-06
+7KI0	R	F	357	358	LEU	L	349		True	349	349	L	match	False	False	False	0	
+7KI0	R	F	358	359	ALA	A	350		True	350	350	A	match	False	False	False	1	6.940790889240248e-07
+7KI0	R	F	359	360	LYS	K	351		True	351	351	K	match	False	False	False	0	
+7KI0	R	F	360	361	SER	S	352		True	352	352	S	match	False	False	False	0	
+7KI0	R	F	361	362	THR	T	353		True	353	353	T	match	False	False	False	1	3.1249062528124157e-06
+7KI0	R	F	362	363	LEU	L	354		True	354	354	L	match	False	False	False	1	1.3796186182291767e-06
+7KI0	R	F	363	364	THR	T	355		True	355	355	T	match	False	False	False	1	5.518025319459179e-06
+7KI0	R	F	364	365	LEU	L	356		True	356	356	L	match	False	False	False	0	
+7KI0	R	F	365	366	ILE	I	357		True	357	357	I	match	False	False	False	3	4.136487542967764e-06
+7KI0	R	F	366	367	PRO	P	358		True	358	358	P	match	False	False	False	2	6.572806982950139e-06
+7KI0	R	F	367	368	LEU	L	359		True	359	359	L	match	False	False	False	0	
+7KI0	R	F	368	369	LEU	L	360		True	360	360	L	match	False	False	False	1	1.1195185572639961e-05
+7KI0	R	F	369	370	GLY	G	361		True	361	361	G	match	False	False	False	1	6.865990961609498e-07
+7KI0	R	F	370	371	THR	T	362		True	362	362	T	match	False	False	False	0	
+7KI0	R	F	371	372	HIS	H	363		True	363	363	H	match	False	False	False	3	2.0574776969417653e-06
+7KI0	R	F	372	373	GLU	E	364		True	364	364	E	match	False	False	False	1	6.85495867145417e-07
+7KI0	R	F	373	374	VAL	V	365		True	365	365	V	match	False	False	False	3	5.586391054822359e-06
+7KI0	R	F	374	375	ILE	I	366		True	366	366	I	match	False	False	False	1	1.3705802214309405e-06
+7KI0	R	F	375	376	PHE	F	367		True	367	367	F	match	False	False	False	1	6.852675695752164e-07
+7KI0	R	F	376	377	ALA	A	368		True	368	368	A	match	False	False	False	1	1.3704975728487985e-06
+7KI0	R	F	377	378	PHE	F	369		True	369	369	F	match	False	False	False	0	
+7KI0	R	F	378	379	VAL	V	370		True	370	370	V	match	False	False	False	2	1.3702759735810792e-06
+7KI0	R	F	379	380	MET	M	371		True	371	371	M	match	False	False	False	0	
+7KI0	R	F	380	381	ASP	D	372		True	372	372	D	match	False	True	True	2	6.852966854940509e-07
+7KI0	R	F	381	382	GLU	E	373		True	373	373	E	match	False	False	False	1	1.861612677830551e-06
+7KI0	R	F	382	383	HIS	H	374		True	374	374	H	match	False	False	False	2	6.57133845021554e-06
+7KI0	R	F	383	384	ALA	A	375		True	375	375	A	match	False	False	False	3	3.1023643739366647e-06
+7KI0	R	F	384	385	ARG	R	376		True	376	376	R	match	False	False	False	4	0.0008091006449227073
+7KI0	R	F	385	386	GLY	G	377		True	377	377	G	match	False	False	False	1	6.84966224315479e-07
+7KI0	R	F	386	387	THR	T	378		True	378	378	T	match	False	False	False	1	6.848658347829661e-07
+7KI0	R	F	387	388	LEU	L	379		True	379	379	L	match	False	False	False	0	
+7KI0	R	F	388	389	ARG	R	380		True	380	380	R	match	False	True	True	2	1.1645510655642249e-05
+7KI0	R	F	389	390	PHE	F	381		True	381	381	F	match	False	False	False	1	6.849455810735837e-07
+7KI0	R	F	390	391	ILE	I	382		True	382	382	I	match	False	False	False	1	6.849521492428539e-07
+7KI0	R	F	391	392	LYS	K	383		True	383	383	K	match	False	True	True	1	6.851454974978487e-07
+7KI0	R	F	392	393	LEU	L	384		True	384	384	L	match	False	True	True	0	
+7KI0	R	F	393	394	PHE	F	385		True	385	385	F	match	False	False	False	1	6.16261919532627e-06
+7KI0	R	F	394	395	THR	T	386		True	386	386	T	match	False	False	False	1	6.846885830917524e-07
+7KI0	R	F	395	396	GLU	E	387		True	387	387	E	match	False	True	True	0	
+7KI0	R	F	396	397	LEU	L	388		True	388	388	L	match	False	True	True	0	
+7KI0	R	F	397	398	SER	S	389		True	389	389	S	match	False	False	False	1	6.846801448235443e-07
+7KI0	R	F	398	399	PHE	F	390		True	390	390	F	match	False	False	False	0	
+7KI0	R	F	399	400	THR	T	391		True	391	391	T	match	False	True	True	3	2.64120544616563e-05
+7KI0	R	F	400	401	SER	S	392		True	392	392	S	match	False	False	False	1	4.108654744263633e-06
+7KI0	R	F	401	402	PHE	F	393		True	393	393	F	match	False	False	False	2	6.569784248285286e-06
+7KI0	R	F	402	403	GLN	Q	394		True	394	394	Q	match	False	False	False	1	3.1011059784361493e-06
+7KI0	R	F	403	404	GLY	G	395		True	395	395	G	match	False	False	False	0	
+7KI0	R	F	404	405	LEU	L	396		True	396	396	L	match	False	False	False	0	
+7KI0	R	F	405	406	MET	M	397		True	397	397	M	match	False	False	False	1	1.252246216651118e-06
+7KI0	R	F	406	407	VAL	V	398		True	398	398	V	match	False	False	False	1	6.918452203872949e-07
+7KI0	R	F	407	408	ALA	A	399		True	399	399	A	match	False	False	False	3	1.3838551159047853e-06
+7KI0	R	F	408	409	ILE	I	400		True	400	400	I	match	False	False	False	0	
+7KI0	R	F	409	410	LEU	L	401		True	401	401	L	match	False	False	False	1	6.917495036697311e-07
+7KI0	R	F	410	411	TYR	Y	402		True	402	402	Y	match	False	False	False	1	1.3832999727489906e-06
+7KI0	R	F	411	412	CYS	C	403		True	403	403	C	match	False	False	False	3	1.2452559208459992e-05
+7KI0	R	F	412	413	PHE	F	404		True	404	404	F	match	False	False	False	0	
+7KI0	R	F	413	414	VAL	V	405		True	405	405	V	match	False	False	False	1	2.5059359357478026e-06
+7KI0	R	F	414	415	ASN	N	406		True	406	406	N	match	False	False	False	0	
+7KI0	R	F	415	416	ASN	N	407		True	407	407	N	match	False	False	False	0	
+7KI0	R	F	416	417	GLU	E	408		True	408	408	E	match	False	False	False	1	1.3897246538543318e-06
+7KI0	R	F	417	418	VAL	V	409		True	409	409	V	match	False	False	False	1	6.574708411681942e-06
+7KI0	R	F	418	419	GLN	Q	410		True	410	410	Q	match	False	False	False	0	
+7KI0	R	F	419	420	LEU	L	411		True	411	411	L	match	False	False	False	0	
+7KI0	R	F	420	421	GLU	E	412		True	412	412	E	match	False	False	False	1	6.841611226810358e-07
+7KI0	R	F	421	422	PHE	F	413		True	413	413	F	match	False	False	False	1	1.3683185007607852e-06
+7KI0	R	F	422	423	ARG	R	414		True	414	414	R	match	False	False	False	2	3.222136573976538e-05
+7KI0	R	F	423	424	LYS	K	415		True	415	415	K	match	False	False	False	1	1.2392925126903552e-06
+7KI0	R	F	424	425	SER	S	416		True	416	416	S	match	False	False	False	1	6.841480167917289e-07
+7KI0	R	F	425	426	TRP	W	417		True	417	417	W	match	False	False	False	2	4.3377495755202205e-06
+7KI0	R	F	426	427	GLU	E	418		True	418	418	E	match	False	False	False	0	
+7KI0	R	F	427	428	ARG	R	419		True	419	419	R	match	False	False	False	5	1.3632977925730015e-05
+7KI0	R	F	428	429	TRP	W	420		True	420	420	W	match	False	False	False	0	
+7KI0	R	F	429	430	ARG	R	421		True	421	421	R	match	False	False	False	3	0.0011190658836097126
+7KI0	R	F	430	431	LEU	L	422		True	422	422	L	match	False	False	False	0	
+7KI0	R	F	431	432	GLU	E	423		True	423	423	E	match	False	False	False	1	6.841386557496381e-07
+7KI0	R	F	432	433	HIS	H	424		False	424	424	H	match	False	False	False	0	
+7KI0	R	F	433	434	LEU	L	425		False	425	425	L	match	False	False	False	1	6.841311671004058e-07
+7KI0	R	F	434	435	HIS	H	426		False	426	426	H	match	False	False	False	2	1.3682529735557748e-06
+7KI0	R	F	435	436	ILE	I	427		False	427	427	I	match	False	False	False	2	6.576264944562087e-06
+7KI0	R	F	436	437	GLN	Q	428		False	428	428	Q	match	False	False	False	0	
+7KI0	R	F	437	438	ARG	R	429		False	429	429	R	match	False	False	False	1	6.84114318239035e-07
+7KI0	R	F	438	439	ASP	D	430		False	430	430	D	match	False	False	False	3	6.8410870213633465e-06
+7KI0	R	F	439	440	SER	S	431		False	431	431	S	match	False	False	False	1	6.571683928289785e-06
+7KI0	R	F	440	441	SER	S	432		False	432	432	S	match	False	False	False	0	
+7KI0	R	F	441	442	MET	M	433		False	433	433	M	match	False	False	False	0	
+7KI0	R	F	442	443	LYS	K	434		False	434	434	K	match	False	False	False	1	6.841321031725942e-07
+7KI0	R	F	443	444	PRO	P	435		False	435	435	P	match	False	False	False	2	1.8589272502624185e-06
+7KI0	R	F	444	445	LEU	L	436		False	436	436	L	match	False	False	False	0	
+7KI0	R	F	445	446	LYS	K	437		False	437	437	K	match	False	False	False	0	
+7KI0	R	F	446	447	CYS	C	438		False	438	438	C	match	False	False	False	2	1.3681986843401451e-06
+7KI0	R	F	447	448	PRO	P	439		False	439	439	P	match	False	False	False	1	6.84106830122592e-07
+7KI0	R	F	448	449	THR	T	440		False	440	440	T	match	False	False	False	2	3.221713356727929e-05
+7KI0	R	F	449	450	SER	S	441		False	441	441	S	match	False	False	False	1	6.570647603027754e-06
+7KI0	R	F	450	451	SER	S	442		False	442	442	S	match	False	False	False	0	
+7KI0	R	F	451	452	LEU	L	443		False	443	443	L	match	False	False	False	3	2.106666732758172e-05
+7KI0	R	F	452	453	SER	S	444		False	444	444	S	match	False	False	False	1	6.840881105486387e-07
+7KI0	R	F	453	454	SER	S	445		False	445	445	S	match	False	False	False	3	0.0008896675889636612
+7KI0	R	F	454	455	GLY	G	446		False	446	446	G	match	False	False	False	2	6.840918543814715e-07
+7KI0	R	F	455	456	ALA	A	447		False	447	447	A	match	False	False	False	2	2.4783915239009882e-06
+7KI0	R	F	456	457	THR	T	448		False	448	448	T	match	False	False	False	2	9.294198561258062e-06
+7KI0	R	F	457	458	ALA	A	449		False	449	449	A	match	False	False	False	2	1.1771951281469834e-05
+7KI0	R	F	458	459	GLY	G	450		False	450	450	G	match	False	False	False	2	4.337443164003683e-05
+7KI0	R	F	459	460	SER	S	451		False	451	451	S	match	False	False	False	0	
+7KI0	R	F	460	461	SER	S	452		False	452	452	S	match	False	False	False	3	1.85880285660823e-06
+7KI0	R	F	461	462	MET	M	453		False	453	453	M	match	False	False	False	4	2.47837309676436e-06
+7KI0	R	F	462	463	TYR	Y	454		False	454	454	Y	match	False	False	False	1	6.841189983950568e-07
+7KI0	R	F	463	464	THR	T	455		False	455	455	T	match	False	False	False	0	
+7KI0	R	F	464	465	ALA	A	456		False	456	456	A	match	False	False	False	1	6.568575932737782e-06
+7KI0	R	F	465	466	THR	T	457		False	457	457	T	match	False	False	False	0	
+7KI0	R	F	466	467	CYS	C	458		False	458	458	C	match	False	False	False	0	
+7KI0	R	F	467	468	GLN	Q	459		False	459	459	Q	match	False	False	False	1	1.3683709270439356e-06
+7KI0	R	F	468	469	ALA	A	460		False	460	460	A	match	False	False	False	0	
+7KI0	R	F	469	470	SER	S	461		False	461	461	S	match	False	False	False	0	
+7KI0	R	F	470	471	CYS	C	462		False	462	462	C	match	False	False	False	1	6.842453868176021e-07
+7KI0	R	F	471	472	SER	S	463		False	463	463	S	match	False	False	False	2	6.576351440220966e-06
+7KI0	R	F	472	473	PRO	P	464		False	464			not_in_uniprot	False	False	False	0	
+7KI0	R	F	473	474	ALA	A	465		False	465			not_in_uniprot	False	False	False	0	
+7KI0	R	F	474	475	GLY	G	466		False	466			not_in_uniprot	False	False	False	0	
+7KI0	R	F	475	476	LEU	L	467		False	467			not_in_uniprot	False	False	False	0	
+7KI0	R	F	476	477	GLU	E	468		False	468			not_in_uniprot	False	False	False	0	
+7KI0	R	F	477	478	VAL	V	469		False	469			not_in_uniprot	False	False	False	0	
+7KI0	R	F	478	479	LEU	L	470		False	470			not_in_uniprot	False	False	False	0	
+7KI0	R	F	479	480	PHE	F	471		False	471			not_in_uniprot	False	False	False	0	
+7KI0	R	F	480	481	GLN	Q	472		False	472			not_in_uniprot	False	False	False	0	
+7KI0	R	F	481	482	GLY	G	473		False	473			not_in_uniprot	False	False	False	0	
+7KI0	R	F	482	483	PRO	P	474		False	474			not_in_uniprot	False	False	False	0	
+7KI0	R	F	483	484	HIS	H	475		False	475			not_in_uniprot	False	False	False	0	
+7KI0	R	F	484	485	HIS	H	476		False	476			not_in_uniprot	False	False	False	0	
+7KI0	R	F	485	486	HIS	H	477		False	477			not_in_uniprot	False	False	False	0	
+7KI0	R	F	486	487	HIS	H	478		False	478			not_in_uniprot	False	False	False	0	
+7KI0	R	F	487	488	HIS	H	479		False	479			not_in_uniprot	False	False	False	0	
+7KI0	R	F	488	489	HIS	H	480		False	480			not_in_uniprot	False	False	False	0	
+7KI0	R	F	489	490	HIS	H	481		False	481			not_in_uniprot	False	False	False	0	
+7KI0	R	F	490	491	HIS	H	482		False	482			not_in_uniprot	False	False	False	0	

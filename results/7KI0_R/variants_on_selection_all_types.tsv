@@ -1,0 +1,79 @@
+pdb_id	auth_chain	label_chain	auth_label	label_seq_id	observed	pdb_aa	uniprot_pos	uniprot_aa	map_status	in_user_list	in_interface	variant_id	rsids	hgvsc	hgvsp	protein_change	ref_aa	alt_aa	ac	an	af	filters	pass_qc	flags	consequence	variant_type	lof	lof_filter	lof_flags	ref_matches_uniprot
+7KI0	R	F	30	39	True	V	30	V	match	False	True	6-39056407-T-A		c.89T>A	p.Val30Glu	V30E	V	E	2	1446318	1.3828217584238045e-06		True		missense_variant	missense				True
+7KI0	R	F	31	40	True	S	31	S	match	False	True	6-39056410-C-T	rs866312541	c.92C>T	p.Ser31Phe	S31F	S	F	20	1448982	1.3802793961553698e-05		True		missense_variant	missense				True
+7KI0	R	F	32	41	True	L	32	L	match	False	True	6-39056413-T-C	rs1234543862	c.95T>C	p.Leu32Pro	L32P	L	P	1	152154	6.572288602337106e-06		True		missense_variant	missense				True
+7KI0	R	F	32	41	True	L	32	L	match	False	True	6-39056414-C-G	rs1768215024	c.96C>G	p.Leu32Leu	L32L	L	L	1	152184	6.570993008463439e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	35	44	True	T	35	T	match	False	True	6-39056422-C-T	rs148158586	c.104C>T	p.Thr35Met	T35M	T	M	21	1606788	1.3069552423841851e-05		True		missense_variant	missense				True
+7KI0	R	F	35	44	True	T	35	T	match	False	True	6-39056423-G-C	rs142426070	c.105G>C	p.Thr35Thr	T35T	T	T	89	1607936	5.53504617099188e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	35	44	True	T	35	T	match	False	True	6-39056423-G-A	rs142426070	c.105G>A	p.Thr35Thr	T35T	T	T	84	1608052	5.223711671015614e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	36	45	True	V	36	V	match	False	True	6-39056426-G-A	rs1194406789	c.108G>A	p.Val36Val	V36V	V	V	3	1609332	1.8641274764933524e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	39	48	True	W	39	W	match	False	True	6-39056434-G-T		c.116G>T	p.Trp39Leu	W39L	W	L	1	1459060	6.853727742519156e-07		True		missense_variant	missense				True
+7KI0	R	F	68	77	True	E	68	E	match	False	True	6-39057499-A-C		c.203A>C	p.Glu68Ala	E68A	E	A	1	1461174	6.843811893723814e-07		True		missense_variant	missense				True
+7KI0	R	F	68	77	True	E	68	E	match	False	True	6-39057500-A-C		c.204A>C	p.Glu68Asp	E68D	E	D	1	1461232	6.843540245491476e-07		True		missense_variant	missense				True
+7KI0	R	F	68	77	True	E	68	E	match	False	True	6-39057498-G-A		c.202G>A	p.Glu68Lys	E68K	E	K	1	1461178	6.843793158670607e-07		True		missense_variant	missense				True
+7KI0	R	F	69	78	True	Y	69	Y	match	False	True	6-39057502-A-G		c.206A>G	p.Tyr69Cys	Y69C	Y	C	1	1461284	6.843296717133699e-07		True		missense_variant	missense				True
+7KI0	R	F	69	78	True	Y	69	Y	match	False	True	6-39057501-T-C	rs1768242404	c.205T>C	p.Tyr69His	Y69H	Y	H	1	152148	6.572547782422378e-06		True		missense_variant	missense				True
+7KI0	R	F	69	78	True	Y	69	Y	match	False	True	6-39057503-C-T	rs199681542	c.207C>T	p.Tyr69Tyr	Y69Y	Y	Y	56	1613288	3.4711719172274264e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	88	97	True	Y	88	Y	match	False	True	6-39057559-A-G		c.263A>G	p.Tyr88Cys	Y88C	Y	C	3	1452882	2.064861427149624e-06		True		missense_variant	missense				True
+7KI0	R	F	89	98	True	L	89	L	match	False	True	6-39057561-C-A		c.265C>A	p.Leu89Met	L89M	L	M	2	1450206	1.3791144154692505e-06		True		missense_variant	missense				True
+7KI0	R	F	89	98	True	L	89	L	match	False	True	6-39057563-G-A	rs752144046	c.267G>A	p.Leu89Leu	L89L	L	L	1	1449482	6.899016338250492e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	90	99	True	P	90	P	match	False	True	6-39057565-C-T		c.269C>T	p.Pro90Leu	P90L	P	L	1	1448844	6.902054327450022e-07		True		missense_variant	missense				True
+7KI0	R	F	91	100	True	W	91	W	match	False	True	6-39057569-G-A	rs1768244508	c.273G>A	p.Trp91Ter	W91*	W	*	1	1444768	6.921526501140667e-07		True		stop_gained	LoF	HC			True
+7KI0	R	F	121	130	True	R	121	R	match	False	True	6-39065790-G-T		c.363G>T	p.Arg121Ser	R121S	R	S	1	1450292	6.89516318093184e-07		True		missense_variant	missense				True
+7KI0	R	F	123	132	True	L	123	L	match	False	True	6-39065794-T-C	rs1051234967	c.367T>C	p.Leu123Leu	L123L	L	L	12	1603634	7.483004226650221e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	138	147	True	E	138	E	match	False	True	6-39066207-A-C		c.413A>C	p.Glu138Ala	E138A	E	A	1	1444040	6.925015927536633e-07		True		missense_variant	missense				True
+7KI0	R	F	138	147	True	E	138	E	match	False	True	6-39066207-A-G	rs1231876915	c.413A>G	p.Glu138Gly	E138G	E	G	1	151818	6.586834235729624e-06		True		missense_variant	missense				True
+7KI0	R	F	138	147	True	E	138	E	match	False	True	6-39066208-G-A	rs1440840142	c.414G>A	p.Glu138Glu	E138E	E	E	6	1448030	4.143560561590575e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	141	150	True	L	141	L	match	False	True	6-39066215-C-T	rs371228307	c.421C>T	p.Leu141Phe	L141F	L	F	13	1603654	8.106486810745959e-06		True		missense_variant	missense				True
+7KI0	R	F	141	150	True	L	141	L	match	False	True	6-39066217-C-T	rs144733551	c.423C>T	p.Leu141Leu	L141L	L	L	140	1605258	8.721339498074453e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	144	153	True	L	144	L	match	False	True	6-39066224-C-T		c.430C>T	p.Leu144Phe	L144F	L	F	6	1459154	4.111971731565003e-06		True		missense_variant	missense				True
+7KI0	R	F	144	153	True	L	144	L	match	False	True	6-39066225-T-G		c.431T>G	p.Leu144Arg	L144R	L	R	1	1458984	6.85408476035378e-07		True		missense_variant	missense				True
+7KI0	R	F	144	153	True	L	144	L	match	False	True	6-39066224-C-G		c.430C>G	p.Leu144Val	L144V	L	V	1	1459154	6.853286219275004e-07		True		missense_variant	missense				True
+7KI0	R	F	148	157	True	Y	148	Y	match	False	True	6-39066236-T-C	rs1268052644	c.442T>C	p.Tyr148His	Y148H	Y	H	1	1460836	6.845395376346147e-07		True		missense_variant	missense				True
+7KI0	R	F	148	157	True	Y	148	Y	match	False	True	6-39066238-C-T	rs750528282	c.444C>T	p.Tyr148Tyr	Y148Y	Y	Y	9	1613030	5.5795614464703074e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	152	161	True	Y	152	Y	match	False	True	6-39066250-C-A	rs200564025	c.456C>A	p.Tyr152Ter	Y152*	Y	*	1	1461028	6.844495793372885e-07		True		stop_gained	LoF	HC			True
+7KI0	R	F	152	161	True	Y	152	Y	match	False	True	6-39066250-C-T	rs200564025	c.456C>T	p.Tyr152Tyr	Y152Y	Y	Y	25	1461026	1.711126290702561e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	190	199	True	R	190	R	match	False	True	6-39072921-G-A	rs764381278	c.569G>A	p.Arg190Gln	R190Q	R	Q	28	1613954	1.7348697670441662e-05		True		missense_variant	missense				True
+7KI0	R	F	190	199	True	R	190	R	match	False	True	6-39072920-C-T	rs763103077	c.568C>T	p.Arg190Ter	R190*	R	*	7	1461662	4.78906888186188e-06		True		stop_gained	LoF	HC			True
+7KI0	R	F	190	199	True	R	190	R	match	False	True	6-39072920-C-A	rs763103077	c.568C>A	p.Arg190Arg	R190R	R	R	2	1461662	1.36830539481768e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	194	203	True	V	194	V	match	False	True	6-39072933-T-C	rs756154483	c.581T>C	p.Val194Ala	V194A	V	A	25	1614010	1.548937119348703e-05		True		missense_variant	missense				True
+7KI0	R	F	194	203	True	V	194	V	match	False	True	6-39072932-G-A	rs146340667	c.580G>A	p.Val194Ile	V194I	V	I	265	1613944	0.00016419404886414894		True		missense_variant	missense				True
+7KI0	R	F	194	203	True	V	194	V	match	False	True	6-39072934-C-T		c.582C>T	p.Val194Val	V194V	V	V	1	1461734	6.841189983950568e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	197	206	True	K	197	K	match	False	True	6-39072943-G-C		c.591G>C	p.Lys197Asn	K197N	K	N	1	1461818	6.84079687074588e-07		True		missense_variant	missense				True
+7KI0	R	F	201	210	True	L	201	L	match	False	True	6-39072953-C-T		c.601C>T	p.Leu201Leu	L201L	L	L	5	1461826	3.4203797168746483e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	201	210	True	L	201	L	match	False	True	6-39072955-G-A		c.603G>A	p.Leu201Leu	L201L	L	L	1	1461830	6.840740715404664e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	205	214	True	Y	205	Y	match	False	True	6-39072967-T-C	rs754524251	c.615T>C	p.Tyr205Tyr	Y205Y	Y	Y	1	1461824	6.840768792960028e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	210	219	True	Q	210	Q	match	False	True	6-39072980-C-T	rs1768716584	c.628C>T	p.Gln210Ter	Q210*	Q	*	1	152218	6.569525286102826e-06		True		stop_gained	LoF	HC			True
+7KI0	R	F	210	219	True	Q	210	Q	match	False	True	6-39072982-G-A		c.630G>A	p.Gln210Gln	Q210Q	Q	Q	2	1461758	1.3682155322563652e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	230	239	True	F	230	F	match	False	True	6-39073636-T-A		c.690T>A	p.Phe230Leu	F230L	F	L	13	1461758	8.893400959666374e-06		True		missense_variant	missense				True
+7KI0	R	F	233	242	True	M	233	M	match	False	True	6-39073645-G-T		c.699G>T	p.Met233Ile	M233I	M	I	3	1461778	2.0522952185625998e-06		True		missense_variant	missense				True
+7KI0	R	F	233	242	True	M	233	M	match	False	True	6-39073643-A-T		c.697A>T	p.Met233Leu	M233L	M	L	2	1461760	1.368213660245184e-06		True		missense_variant	missense				True
+7KI0	R	F	234	243	True	Q	234	Q	match	False	True	6-39073647-A-G	rs1483005423	c.701A>G	p.Gln234Arg	Q234R	Q	R	1	1461778	6.840984061875333e-07		True		missense_variant	missense				True
+7KI0	R	F	241	250	True	Y	241	Y	match	False	True	6-39073667-T-TA	rs754722650	c.722dup	p.Tyr241Ter	Y241*	Y	*	1	1461584	6.841892084204535e-07		True		stop_gained	LoF	HC			True
+7KI0	R	F	241	250	True	Y	241	Y	match	False	True	6-39073669-C-T		c.723C>T	p.Tyr241Tyr	Y241Y	Y	Y	1	1461502	6.842275959937106e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	298	307	True	T	298	T	match	False	True	6-39078964-A-G	rs529033290	c.892A>G	p.Thr298Ala	T298A	T	A	7	1613856	4.33743778874943e-06		True		missense_variant	missense				True
+7KI0	R	F	299	308	True	R	299	R	match	False	True	6-39078969-G-A		c.897G>A	p.Arg299Arg	R299R	R	R	1	1461724	6.841236786151148e-07		True		synonymous_variant	synonymous				True
+7KI0	R	F	300	309	True	N	300	N	match	False	True	6-39078972-C-T	rs549066139	c.900C>T	p.Asn300Asn	N300N	N	N	2	1614018	1.2391435535415343e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	306	315	True	W	306	W	match	False	True	6-39078990-G-T		c.918G>T	p.Trp306Cys	W306C	W	C	1	1461822	6.840778152196368e-07		True		missense_variant	missense				True
+7KI0	R	F	306	315	True	W	306	W	match	False	True	6-39078989-G-C		c.917G>C	p.Trp306Ser	W306S	W	S	1	1461816	6.840806230059049e-07		True		missense_variant	missense				True
+7KI0	R	F	310	319	True	R	310	R	match	False	True	6-39079001-G-C		c.929G>C	p.Arg310Pro	R310P	R	P	1	1461824	6.840768792960028e-07		True		missense_variant	missense				True
+7KI0	R	F	310	319	True	R	310	R	match	False	True	6-39079001-G-A	rs149578908	c.929G>A	p.Arg310Gln	R310Q	R	Q	16	1614078	9.912779927611925e-06		True		missense_variant	missense				True
+7KI0	R	F	310	319	True	R	310	R	match	False	True	6-39079000-C-T	rs777092905	c.928C>T	p.Arg310Trp	R310W	R	W	20	1461796	1.3681799649198657e-05		True		missense_variant	missense				True
+7KI0	R	F	310	319	True	R	310	R	match	False	True	6-39079002-G-A		c.930G>A	p.Arg310Arg	R310R	R	R	16	1461768	1.0945649378013474e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	310	319	True	R	310	R	match	False	True	6-39079002-G-T		c.930G>T	p.Arg310Arg	R310R	R	R	3	1461768	2.0523092583775265e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	313	322	True	I	313	I	match	False	True	6-39079009-A-G		c.937A>G	p.Ile313Val	I313V	I	V	1	1461812	6.840824948762221e-07		True		missense_variant	missense				True
+7KI0	R	F	372	381	True	D	372	D	match	False	True	6-39079636-C-G		c.1116C>G	p.Asp372Glu	D372E	D	E	1	1459222	6.852966854940509e-07		True		missense_variant	missense				True
+7KI0	R	F	372	381	True	D	372	D	match	False	True	6-39079634-G-A	rs1232817319	c.1114G>A	p.Asp372Asn	D372N	D	N	1	1459526	6.851539472404055e-07		True		missense_variant	missense				True
+7KI0	R	F	372	381	True	D	372	D	match	False	True	6-39079636-C-T	rs200657792	c.1116C>T	p.Asp372Asp	D372D	D	D	59	1611398	3.6614169807831464e-05		True		synonymous_variant	synonymous				True
+7KI0	R	F	380	389	True	R	380	R	match	False	True	6-39079658-C-T	rs749386030	c.1138C>T	p.Arg380Cys	R380C	R	C	7	1611828	4.34289514762121e-06		True		missense_variant	missense				True
+7KI0	R	F	380	389	True	R	380	R	match	False	True	6-39079659-G-A		c.1139G>A	p.Arg380His	R380H	R	H	17	1459790	1.1645510655642249e-05		True		missense_variant	missense				True
+7KI0	R	F	383	392	True	K	383	K	match	False	True	6-39079668-A-C		c.1148A>C	p.Lys383Thr	K383T	K	T	1	1459544	6.851454974978487e-07		True		missense_variant	missense				True
+7KI0	R	F	383	392	True	K	383	K	match	False	True	6-39079669-G-A	rs201230769	c.1149G>A	p.Lys383Lys	K383K	K	K	9	1612606	5.5810284719268066e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	384	393	True	L	384	L	match	False	True	6-39079672-G-T	rs202102808	c.1152G>T	p.Leu384Leu	L384L	L	L	3	1612688	1.8602482315240145e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	384	393	True	L	384	L	match	False	True	6-39079672-G-A	rs202102808	c.1152G>A	p.Leu384Leu	L384L	L	L	3	1460510	2.054077000499825e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	387	396	True	E	387	E	match	False	True	6-39079681-G-A		c.1161G>A	p.Glu387Glu	E387E	E	E	4	1460554	2.738686827053296e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	388	397	True	L	388	L	match	False	True	6-39079684-C-T	rs200969630	c.1164C>T	p.Leu388Leu	L388L	L	L	7	1612634	4.340724553742511e-06		True		synonymous_variant	synonymous				True
+7KI0	R	F	391	400	True	T	391	T	match	False	True	6-39079691-A-G	rs773168576	c.1171A>G	p.Thr391Ala	T391A	T	A	4	151446	2.64120544616563e-05		True		missense_variant	missense				True
+7KI0	R	F	391	400	True	T	391	T	match	False	True	6-39079692-C-T	rs1454776777	c.1172C>T	p.Thr391Ile	T391I	T	I	1	1460486	6.847035849710302e-07		True		missense_variant	missense				True
+7KI0	R	F	391	400	True	T	391	T	match	False	True	6-39079692-C-G	rs1454776777	c.1172C>G	p.Thr391Ser	T391S	T	S	5	1460486	3.423517924855151e-06		True		missense_variant	missense				True
+7KI0	R	F	391	400	True	T	391	T	match	False	True	6-39079693-C-T	rs1768941520	c.1173C>T	p.Thr391Thr	T391T	T	T	1	1460418	6.847354661473633e-07		True		synonymous_variant	synonymous				True
