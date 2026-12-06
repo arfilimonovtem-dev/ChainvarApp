@@ -28,6 +28,7 @@ Bottom left: a terminal. Bottom right: the mutation table.*
 - [Repository layout](#repository-layout)
 - [More documentation](#more-documentation)
 - [Data sources and citation](#data-sources-and-citation)
+- [License](#license)
 
 ---
 
@@ -378,6 +379,7 @@ information.
 ```
 missense_mutations_obrained/
 ├── README.md              this file
+├── LICENSE                MIT license
 ├── docs/screenshots/      the screenshots used in this README
 └── chainvar/              the Python package
     ├── README.md          detailed technical documentation
@@ -420,3 +422,14 @@ its output:
 gnomAD limits requests per IP address, so chainvar spaces its requests 6.5 s
 apart and caches every response. Use `--contact you@example.org` to identify
 yourself to the APIs.
+
+## License
+
+chainvar is released under the [MIT License](LICENSE): you may use, copy,
+modify and share it, as long as you keep the copyright notice. It comes with no
+warranty.
+
+The desktop app uses PyQt5, which is licensed under the GPL v3. chainvar's own
+code stays MIT, but if you distribute the app bundled together with PyQt5, that
+bundle as a whole must follow the GPL. VMD and the data sources above have their
+own terms of use.
